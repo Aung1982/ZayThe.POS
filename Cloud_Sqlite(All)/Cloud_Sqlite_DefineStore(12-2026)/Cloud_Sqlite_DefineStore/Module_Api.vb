@@ -4,6 +4,7 @@ Imports System.Data
 Imports System.Data.SQLite
 Imports System.Net.Http
 Imports System.Text
+Imports System.Text.RegularExpressions
 Imports System.Threading
 Imports System.Threading.Tasks
 Imports Newtonsoft.Json
@@ -56,9 +57,7 @@ Module Module_Api
         End SyncLock
     End Sub
     '===============
-    Private ReadOnly SplashClient As New HttpClient() With {
-    .Timeout = TimeSpan.FromSeconds(150)
-}
+    Private ReadOnly SplashClient As New HttpClient() With {.Timeout = TimeSpan.FromSeconds(150)}
     Public Async Function Get_SpleshData_JsonAsync(ByVal dbName As String, ByVal rkey As String, Optional ByVal cancellationToken As CancellationToken = Nothing) As Task(Of String)
 
         Dim fullUrl As String =
@@ -136,7 +135,7 @@ Module Module_Api
             End If
             Dim obj As JObject = JObject.Parse(response.Body)
             Dim key As String = obj.Value(Of String)("accessKey")
-            'PublicSessionKey = key
+            PublicSessionKey = key
             If obj.Value(Of Integer?)("std").GetValueOrDefault(-1) <> 0 OrElse
            String.IsNullOrWhiteSpace(key) Then
                 result.ErrorCode = -1
@@ -202,7 +201,61 @@ Module Module_Api
             End Get
         End Property
     End Class
+    Public Function FillCopy_SqLite_Stock(ByVal TblName As String, ByVal st As String) As String
+        Try
+            If Not String.Equals(TblName, "TblStock", StringComparison.OrdinalIgnoreCase) Then
+                Throw New ArgumentException("Unsupported stock table: " & TblName)
+            End If
+            Dim target As New Uri(HttpPrefix.TrimEnd("/"c) & "/api/Updated/getStockChanges/" & Uri.EscapeDataString(DbName))
+            '       Dim response = SendApiAsync(HttpMethod.Post, target, body.ToString(), 60, Nothing, True).GetAwaiter().GetResult()
+            Dim fetchStock As Func(Of JObject, String) = Function(body As JObject) As String
+                                                             Dim response = SendApiAsync_DrtKey(HttpMethod.Post, target, body.ToString(Formatting.None), 60, True).GetAwaiter().GetResult()
+                                                             If response.StatusCode < 200 OrElse response.StatusCode >= 300 Then
+                                                                 Throw New HttpRequestException("Stock sync HTTP " & response.StatusCode & " - " & response.Reason)
+                                                             End If
+                                                             Return response.Body
+                                                         End Function
 
+            StockCacheSync.SyncStock(SqLiteconnString, RegKey, st, fetchStock,
+            Function(name As String) MMWords(name))
+            Return ""
+        Catch ex As Exception
+            System.Diagnostics.Trace.TraceError(
+            "FillCopy_SqLite_Stock failed for {0}: {1}", st, ex.Message)
+            Return TblName
+        End Try
+    End Function
+    Private Async Function SendApiAsync_DrtKey(method As HttpMethod, target As Uri, json As String, seconds As Integer, Optional forceSecure As Boolean = False) As Task(Of ApiHttpResponse)
+        Dim client As New HttpClient ' = If(session IsNot Nothing OrElse forceSecure, SecureClient, LegacyClient)
+        Using cts As New CancellationTokenSource(TimeSpan.FromSeconds(seconds))
+            Using request As New HttpRequestMessage(method, target)
+                request.Headers.Accept.ParseAdd("application/json")
+                'If session IsNot Nothing Then
+                request.Headers.Add("X-Zaythe-Access-Key", PublicSessionKey)
+                'End If
+                If method = HttpMethod.Post Then
+                    request.Content = New StringContent(If(json, ""), Encoding.UTF8, "application/json")
+                End If
+                Using response As HttpResponseMessage = Await client.SendAsync(request, cts.Token).ConfigureAwait(False)
+                    Dim result As New ApiHttpResponse With {
+                        .StatusCode = CInt(response.StatusCode),
+                        .Reason = response.ReasonPhrase,
+                        .Body = Await response.Content.ReadAsStringAsync().ConfigureAwait(False)
+                    }
+                    If result.StatusCode = 401 Then
+                        result.Expired = True
+                        'SyncLock SessionLock
+                        '    If CurrentSession Is session Then
+                        '        CurrentSession = Nothing
+                        '        SessionExpired = True
+                        '    End If
+                        'End SyncLock
+                    End If
+                    Return result
+                End Using
+            End Using
+        End Using
+    End Function
     Private Async Function SendApiAsync(method As HttpMethod, target As Uri, json As String, seconds As Integer, session As PosSessionState, Optional forceSecure As Boolean = False) As Task(Of ApiHttpResponse)
         Dim client As HttpClient = If(session IsNot Nothing OrElse forceSecure, SecureClient, LegacyClient)
         Using cts As New CancellationTokenSource(TimeSpan.FromSeconds(seconds))
@@ -247,37 +300,6 @@ Module Module_Api
         Return result
     End Function
 
-    Private Function ResponseMessage(body As String, fallback As String) As String
-        Try
-            Dim msg As JToken = JObject.Parse(body).GetValue("message", StringComparison.OrdinalIgnoreCase)
-            If msg IsNot Nothing AndAlso msg.Type = JTokenType.String Then Return msg.ToString()
-        Catch
-            ' Non-JSON responses use the HTTP status message instead.
-        End Try
-        Return fallback
-    End Function
-
-    Private Function ParseDataTable(body As String) As DataTable
-        ' Existing endpoints may return a JSON-encoded string or a JSON array.
-        Dim token As JToken = JToken.Parse(body)
-        If token.Type = JTokenType.String Then token = JToken.Parse(token.ToString())
-        If token.Type <> JTokenType.Array Then Throw New JsonSerializationException("Expected a JSON DataTable array.")
-        Return If(token.ToObject(Of DataTable)(), New DataTable())
-    End Function
-
-    Private Sub SetTableResult(ByRef result As ApiResult, table As DataTable)
-        result.Table = table
-        result.Success = True
-        result.Message = "Success"
-        result.ErrorCode = 0
-        If table.Rows.Count > 0 AndAlso table.Columns.Count > 0 Then
-            result.val_1 = table.Rows(0)(0).ToString()
-            If table.Columns.Count > 1 Then result.val_2 = table.Rows(0)(1).ToString()
-            If table.Columns.Count > 2 Then result.val_3 = table.Rows(0)(2).ToString()
-        End If
-    End Sub
-
-
     Private Sub RevokeSession(session As PosSessionState)
         Try
             Dim target As New Uri(session.BaseUri, "Auth/Logout")
@@ -297,74 +319,74 @@ Module Module_Api
         If s IsNot Nothing Then RevokeSession(s)
     End Sub
 
-    Private Async Function PostTableAsync(subUrl As String, jsonString As String) As Task(Of ApiResult)
-        Dim result As ApiResult = NewApiResult()
-        Try
-            Dim target As Uri = BusinessUri(subUrl)
-            Dim response = Await SendApiAsync(HttpMethod.Post, target, jsonString, 60, SessionFor(target)).ConfigureAwait(False)
-            If response.Success Then
-                SetTableResult(result, ParseDataTable(response.Body))
-            Else
-                result.ErrorCode = response.StatusCode
-                result.Message = response.ErrorMessage
-            End If
-        Catch ex As TaskCanceledException
-            result.ErrorCode = -2
-            result.Message = "Request Timeout"
-        Catch ex As Exception
-            result.ErrorCode = -1
-            result.Message = ex.Message
-        End Try
-        Return result
-    End Function
+    'Private Async Function PostTableAsync(subUrl As String, jsonString As String) As Task(Of ApiResult)
+    '    Dim result As ApiResult = NewApiResult()
+    '    Try
+    '        Dim target As Uri = BusinessUri(subUrl)
+    '        Dim response = Await SendApiAsync(HttpMethod.Post, target, jsonString, 60, SessionFor(target)).ConfigureAwait(False)
+    '        If response.Success Then
+    '            SetTableResult(result, ParseDataTable(response.Body))
+    '        Else
+    '            result.ErrorCode = response.StatusCode
+    '            result.Message = response.ErrorMessage
+    '        End If
+    '    Catch ex As TaskCanceledException
+    '        result.ErrorCode = -2
+    '        result.Message = "Request Timeout"
+    '    Catch ex As Exception
+    '        result.ErrorCode = -1
+    '        result.Message = ex.Message
+    '    End Try
+    '    Return result
+    'End Function
 
     ' Existing public names, arguments and return types are unchanged.
-    Public Function PostJsonToApi_2(subUrl As String, jsonString As String) As ApiResult
-        Return PostTableAsync(subUrl, jsonString).GetAwaiter().GetResult()
-    End Function
+    'Public Function PostJsonToApi_2(subUrl As String, jsonString As String) As ApiResult
+    '    Return PostTableAsync(subUrl, jsonString).GetAwaiter().GetResult()
+    'End Function
 
-    Public Async Function PostJsonToApi_DT(subUrl As String, jsonString As String) As Task(Of ApiResult)
-        Return Await PostTableAsync(subUrl, jsonString).ConfigureAwait(False)
-    End Function
+    'Public Async Function PostJsonToApi_DT(subUrl As String, jsonString As String) As Task(Of ApiResult)
+    '    Return Await PostTableAsync(subUrl, jsonString).ConfigureAwait(False)
+    'End Function
 
-    Public Function PostJsonToApi_DT_No_Anyc(subUrl As String, jsonString As String) As ApiResult
-        Return PostTableAsync(subUrl, jsonString).GetAwaiter().GetResult()
-    End Function
+    'Public Function PostJsonToApi_DT_No_Anyc(subUrl As String, jsonString As String) As ApiResult
+    '    Return PostTableAsync(subUrl, jsonString).GetAwaiter().GetResult()
+    'End Function
 
-    Public Function PostJsonToApi(subUrl As String, jsonString As String) As Dictionary(Of String, Object)
-        Dim result As New Dictionary(Of String, Object)()
-        Try
-            Dim target As Uri = BusinessUri(subUrl)
-            Dim response = SendApiAsync(HttpMethod.Post, target, jsonString, 60, SessionFor(target)).GetAwaiter().GetResult()
-            If response.Success Then
-                result = JsonToDictionary(JObject.Parse(response.Body))
-            Else
-                MsgBox(response.ErrorMessage & vbCrLf & ResponseMessage(response.Body, ""))
-            End If
-        Catch ex As Exception
-            MsgBox(ex.Message)
-        End Try
-        Return result
-    End Function
+    'Public Function PostJsonToApi(subUrl As String, jsonString As String) As Dictionary(Of String, Object)
+    '    Dim result As New Dictionary(Of String, Object)()
+    '    Try
+    '        Dim target As Uri = BusinessUri(subUrl)
+    '        Dim response = SendApiAsync(HttpMethod.Post, target, jsonString, 60, SessionFor(target)).GetAwaiter().GetResult()
+    '        If response.Success Then
+    '            result = JsonToDictionary(JObject.Parse(response.Body))
+    '        Else
+    '            MsgBox(response.ErrorMessage & vbCrLf & ResponseMessage(response.Body, ""))
+    '        End If
+    '    Catch ex As Exception
+    '        MsgBox(ex.Message)
+    '    End Try
+    '    Return result
+    'End Function
 
-    Private Async Function GetTableAsync(url As String) As Task(Of DataTable)
-        Try
-            Dim target As New Uri(url, UriKind.Absolute)
-            Dim response = Await SendApiAsync(HttpMethod.Get, target, Nothing, 30, SessionFor(target)).ConfigureAwait(False)
-            If Not response.Success Then Return Nothing
-            Return ParseDataTable(response.Body)
-        Catch
-            Return Nothing
-        End Try
-    End Function
+    'Private Async Function GetTableAsync(url As String) As Task(Of DataTable)
+    '    Try
+    '        Dim target As New Uri(url, UriKind.Absolute)
+    '        Dim response = Await SendApiAsync(HttpMethod.Get, target, Nothing, 30, SessionFor(target)).ConfigureAwait(False)
+    '        If Not response.Success Then Return Nothing
+    '        Return ParseDataTable(response.Body)
+    '    Catch
+    '        Return Nothing
+    '    End Try
+    'End Function
 
-    Public Function Api_DtTable_no_Anyc(ByVal url As String) As DataTable
-        Return GetTableAsync(url).GetAwaiter().GetResult()
-    End Function
+    'Public Function Api_DtTable_no_Anyc(ByVal url As String) As DataTable
+    '    Return GetTableAsync(url).GetAwaiter().GetResult()
+    'End Function
 
-    Public Async Function Api_DtTable_Anyc(ByVal url As String) As Task(Of DataTable)
-        Return Await GetTableAsync(url).ConfigureAwait(False)
-    End Function
+    'Public Async Function Api_DtTable_Anyc(ByVal url As String) As Task(Of DataTable)
+    '    Return Await GetTableAsync(url).ConfigureAwait(False)
+    'End Function
 
     Public Function JsonToDictionary(json As JObject) As Dictionary(Of String, Object)
         Dim dict As New Dictionary(Of String, Object)()
@@ -374,164 +396,21 @@ Module Module_Api
         Return dict
     End Function
 
-    Public Function GetDataFromApi(ByVal mPosCode As String) As String
-        Try
-            Dim target As New Uri(mPosCode, UriKind.Absolute)
-            Dim response = SendApiAsync(HttpMethod.Get, target, Nothing, 30, SessionFor(target)).GetAwaiter().GetResult()
-            If response.Success Then Return response.Body
-            Return "Internet connection problem, Message: " & response.ErrorMessage & " " & ResponseMessage(response.Body, "")
-        Catch ex As Exception
-            Return "Internet connection problem, Message: " & ex.Message
-        End Try
+
+    Public Function MMWords(ByVal str As String) As String
+        Dim A1 As String = "[\u1000-\u1021]\u103A"
+        Dim A2 As String = "[\u1000-\u1021]\u103A\u1037"
+        Dim A3 As String = "[\u1000-\u1021]\u1037\u103A"
+        Dim A4 As String = "[\u1000-\u1021]\u1039"
+        Dim A5 As String = "[^က-အ၀-၉a-zA-Z0-9]"
+        Dim n_Str As String = Regex.Replace(str, A1, "")
+        n_Str = Regex.Replace(n_Str, A2, "")
+        n_Str = Regex.Replace(n_Str, A3, "")
+        n_Str = Regex.Replace(n_Str, A4, "")
+        n_Str = Regex.Replace(n_Str, A5, "")
+        Return n_Str
     End Function
 
-    Public Function GetData2valFromApi(ByVal url As String) As String()
-        Try
-            Dim target As New Uri(url, UriKind.Absolute)
-            Dim response = SendApiAsync(HttpMethod.Get, target, Nothing, 30, SessionFor(target)).GetAwaiter().GetResult()
-            If response.Success Then
-                Return If(JsonConvert.DeserializeObject(Of String())(response.Body), New String() {"0", "0"})
-            End If
-            Return New String() {"Internet connection problem, Message: " & response.ErrorMessage & " " & ResponseMessage(response.Body, ""), "0"}
-        Catch ex As Exception
-            Return New String() {"Internet connection problem, Message: " & ex.Message, "0"}
-        End Try
-    End Function
-
-
-    Public Sub SyncSplashToSQLite(
-    ByVal sqliteConn As String,
-    Optional ByVal reportProgress As Action(Of Integer) = Nothing)
-
-        Dim jsonObject As New JObject()
-        jsonObject("RegKey") = RegKey
-
-        Dim api As ApiResult =
-        PostJsonToApi_2(
-            "Updated/Get_SpleshData",
-            jsonObject.ToString()
-        )
-
-        If Not api.Success Then
-            Throw New InvalidOperationException(
-            api.Message & " (Code: " & api.ErrorCode & ")")
-        End If
-
-        Dim dt_s As DataTable = api.Table
-
-        If dt_s Is Nothing OrElse dt_s.Rows.Count = 0 Then
-            Throw New InvalidOperationException(
-            "Splash Data is empty.")
-        End If
-
-        'Check account data before deleting local data
-        Dim hasAccount As Boolean = False
-
-        For Each row As DataRow In dt_s.Rows
-            If row("sTable").ToString() = "TblAccount" AndAlso
-            row("sData").ToString() <> "" AndAlso
-            row("sColumns").ToString() <> "" Then
-
-                hasAccount = True
-                Exit For
-            End If
-        Next
-
-        If Not hasAccount Then
-            Throw New InvalidOperationException(
-            "Account data is missing.")
-        End If
-
-        Dim totalRows As Integer = dt_s.Rows.Count
-
-        Dim dl As String =
-        "DELETE FROM TblAppSett;" &
-        "DELETE FROM TblLogin;" &
-        "DELETE FROM TblStore;" &
-        "DELETE FROM TblCounter;" &
-        "DELETE FROM TblBankAcc;" &
-        "DELETE FROM TblSaleInSP;" &
-        "DELETE FROM TblAccount;" &
-        "DELETE FROM TblTopup;" &
-        "DELETE FROM TblServices;" &
-        "DELETE FROM TblCatg;" &
-        "DELETE FROM TblCurrency;" &
-        "DELETE FROM TblUnit;" &
-        "DELETE FROM TblCProfile;" &
-        "DELETE FROM TblSProfile;"
-
-        Dim sb As New StringBuilder()
-        Dim batchSize As Integer = 1000
-        Dim lastProgress As Integer = 55
-        If reportProgress IsNot Nothing Then
-            reportProgress(55)
-        End If
-        Using cn As New SQLiteConnection(sqliteConn)
-            cn.Open()
-            Using tran As SQLiteTransaction = cn.BeginTransaction()
-                Using cmd As SQLiteCommand = cn.CreateCommand()
-                    cmd.Transaction = tran
-                    'Delete inside transaction
-                    cmd.CommandText = dl
-                    cmd.ExecuteNonQuery()
-
-                    For j As Integer = 0 To totalRows - 1
-                        Dim row As DataRow = dt_s.Rows(j)
-                        If row("sData").ToString() <> "" AndAlso
-                        row("sColumns").ToString() <> "" Then
-                            Dim cl As String = row("sColumns").ToString()
-                            Dim dat As String = row("sData").ToString().Replace("¢", "'")
-                            sb.Append(cl)
-                            sb.Append(dat)
-                            sb.AppendLine(";")
-                        End If
-
-                        'Execute every 1000 rows
-                        If (j + 1) Mod batchSize = 0 AndAlso
-                        sb.Length > 0 Then
-
-                            cmd.CommandText = sb.ToString()
-                            cmd.ExecuteNonQuery()
-                            sb.Clear()
-
-                        End If
-
-                        Dim progress As Integer =
-                        55 + CInt(Math.Floor(
-                        ((j + 1) / CDbl(totalRows)) * 39))
-
-                        If progress > lastProgress Then
-
-                            lastProgress = progress
-
-                            If reportProgress IsNot Nothing Then
-                                reportProgress(progress)
-                            End If
-
-                        End If
-
-                    Next
-
-                    'Execute remaining rows
-                    If sb.Length > 0 Then
-                        cmd.CommandText = sb.ToString()
-                        cmd.ExecuteNonQuery()
-                        sb.Clear()
-                    End If
-
-                End Using
-
-                tran.Commit()
-
-            End Using
-
-        End Using
-
-        If reportProgress IsNot Nothing Then
-            reportProgress(95)
-        End If
-
-    End Sub
 
 
 End Module

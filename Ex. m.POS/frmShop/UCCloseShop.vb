@@ -301,8 +301,7 @@ Public Class UCCloseShop
                 MsgBox("Error: " & api.Message & " (Code: " & api.ErrorCode & ")")
                 'Dt = Nothing
             End If
-            '======================
-            Process_Kill()
+
             If ShpOpStd = 1 Then
                 If isStockAdjFinish = False Then
                     FrmCloseShopProgress.ShowDialog()
@@ -468,14 +467,12 @@ Public Class UCCloseShop
                         MsgBox(Ct_msg)
                     End If
                     Dim d2 As Integer = MessageBox.Show("Excellent POS မှထွက်မည် (Yes)", "Warning", MessageBoxButtons.YesNo, MessageBoxIcon.Warning)
-                    If d2 = 6 Then
-                        Process_Kill()
+                If d2 = 6 Then
                     Me.Cursor = Cursors.Arrow
                     LogoutApiSession()
                     Application.Exit()
-                    'End
                 Else
-                        ShopOp()
+                    ShopOp()
                     End If
                 Else
                     MsgBox(responseDictnew("message").ToString())
@@ -712,44 +709,5 @@ Public Class UCCloseShop
         btnLogOut.BackgroundImage = My.Resources.sale_credit_sale
     End Sub
 
-    Private Sub Process_Kill()
-        Try
-            Dim pName As String = "Download_stock_for_own"
-            Dim psList() As Process
-            psList = Process.GetProcesses()
-            For Each p As Process In psList
-                If (pName = p.ProcessName) Then
-                    p.WaitForExit(10000)
-                    If Not p.HasExited Then
-                        p.Kill()
-                    End If
-                    Threading.Thread.Sleep(1)
-                    Exit Sub
-                End If
-            Next p
 
-        Catch ex As Exception
-
-        End Try
-
-        Try
-            Dim pName As String = "DbBackground"
-            Dim psList() As Process
-            psList = Process.GetProcesses()
-            For Each p As Process In psList
-                If (pName = p.ProcessName) Then
-                    p.WaitForExit(10000)
-                    If Not p.HasExited Then
-                        p.Kill()
-                    End If
-                    Threading.Thread.Sleep(1)
-                    Exit Sub
-                End If
-            Next p
-
-        Catch ex As Exception
-
-        End Try
-
-    End Sub
 End Class

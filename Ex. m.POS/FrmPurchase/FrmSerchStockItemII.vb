@@ -391,71 +391,7 @@ Public Class FrmSerchStockItemII
 
         End Try
     End Sub
-    Private Sub Load_to_SqLite(ByVal v1 As String)
-        Me.Cursor = Cursors.WaitCursor
-        If BackgroundWorker1.IsBusy = False Then
-            Dim CtoL As Boolean = True
-            Try
-                Dim pName As String = "Download_stock_for_own"
-                Dim psList() As Process
-                psList = Process.GetProcesses()
-                For Each p As Process In psList
-                    If (pName = p.ProcessName) Then
-                        CtoL = False
-                        Exit Sub
-                    End If
-                Next p
-            Catch ex As Exception
-            End Try
-            If CtoL = False Then
-                MsgBox("Try, again!")
-                Me.Cursor = Cursors.Arrow
-                Exit Sub
-            End If
-        Else
-            Me.Cursor = Cursors.Arrow
-            MsgBox("Busy, Try again!")
-            Exit Sub
-        End If
 
-        Try
-            'Dim ds As New DataSet
-            'ds = New DataSet()
-            'Dim QQ As String = "AID,Barcode,StockName,Catg,Qty,Reorder,UName,Store,PackSize,CrStd,"
-            'QQ = QQ + "SPrice1,SPrice2,SPrice3,SPrice4,"
-            'QQ = QQ + "ISNULL(D1,0) As D1,ISNULL(D2,0) As D2,ISNULL(D3,0) As D3,ISNULL(D4,0) As D4,"
-            'QQ = QQ + "FSPrice1,FSPrice2,FSPrice3,FSPrice4,"
-            'QQ = QQ + "PkSale1,PkSale2,PkSale3,PkSale4,"
-            'QQ = QQ + "FPkSale1,FPkSale2,FPkSale3,FPkSale4,"
-            'QQ = QQ + "0 As Price,0 as FPrice,"
-            'QQ = QQ + "DSP1,DSP2,DSP3,DSP4"
-            'Dim qry As String = "Select " + QQ + " From TblStock As S " + v1
-            'Dim da As SqlDataAdapter
-            'da = New SqlDataAdapter(qry, conn)
-            'da.Fill(ds, "A")
-            'dt_c = ds.Tables("A")
-
-            Dim dt_c As DataTable
-            Dim jsonObject As New JObject()
-            jsonObject("v1") = v1
-            Dim jsonToSend As String = jsonObject.ToString()
-            Dim api As ApiResult = PostJsonToApi_2("Sale/GetStockDataInSale", jsonToSend)
-            If api.Success Then
-                dt_c = api.Table
-            Else
-                MsgBox("Error: " & api.Message & " (Code: " & api.ErrorCode & ")")
-                dt_c = Nothing
-            End If
-
-            If dt_c.Rows().Count > 0 Then
-                BackgroundWorker1.RunWorkerAsync()
-            End If
-            Me.Cursor = Cursors.Arrow
-        Catch ex As Exception
-            Me.Cursor = Cursors.Arrow
-            MsgBox("er. " & ex.Message)
-        End Try
-    End Sub
     Private Sub DataGridView1_CellDoubleClick(ByVal sender As Object, ByVal e As System.Windows.Forms.DataGridViewCellEventArgs) Handles DGVStock.CellDoubleClick
         Try
             SelectBCode = DGVStock.CurrentRow.Cells(1).Value.ToString

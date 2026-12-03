@@ -68,16 +68,17 @@ Public Class FrmAddCustomer
             jsonObjectnew("txtOrgName") = txtOrgName.Text
             jsonObjectnew("LoginUser") = LoginUser
             jsonObjectnew("LoginDate") = LoginDate.ToString
+            jsonObjectnew("RegAcNo") = RegAcNo
 
             Dim jsonToSendnew As String = jsonObjectnew.ToString()
             Dim responseDictnew As Dictionary(Of String, Object) = PostJsonToApi("Sale/Add_CustomerSub", jsonToSendnew)
             If responseDictnew.ContainsKey("message") Then
                 If responseDictnew("std") = 0 Then
                     Last_C_Name = txtName.Text
-                    Dim sqLiteUpdate As String = responseDictnew("sqlite")
-                    If sqLiteUpdate <> "" Then
-                        CreateTBL_Off(sqLiteUpdate)
-                    End If
+                    'Dim sqLiteUpdate As String = responseDictnew("sqlite")
+                    'If sqLiteUpdate <> "" Then
+                    '    CreateTBL_Off(sqLiteUpdate)
+                    'End If
                 Else
                     MsgBox(responseDictnew("message").ToString())
                 End If

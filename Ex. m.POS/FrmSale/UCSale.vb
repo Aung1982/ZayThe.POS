@@ -477,7 +477,6 @@ Public Class UCSale
                         End If
                     Else
                         txtBcodeEnt.Text = ""
-                        CkDownToSqLite()
                         txtBarCode.Focus()
                     End If
                 End If
@@ -556,17 +555,6 @@ Public Class UCSale
                             .lblAll.Visible = False
                         End With
                     End If
-
-                    Dim pName As String = "Download_stock_for_own"
-                    Dim psList() As Process
-                    psList = Process.GetProcesses()
-                    For Each p As Process In psList
-                        If (pName = p.ProcessName) Then
-                            With FrmSerchStockItemII
-                                .lblAll.Visible = False
-                            End With
-                        End If
-                    Next p
                 Catch ex As Exception
                 End Try
 
@@ -776,7 +764,6 @@ Public Class UCSale
             End With
         Else
             txtBcodeEnt.Text = ""
-            CkDownToSqLite()
             txtBarCode.Focus()
             Exit Sub
         End If
@@ -3164,21 +3151,7 @@ Public Class UCSale
     Private Sub btnFresh_LinkClicked(sender As Object, e As LinkLabelLinkClickedEventArgs) Handles btnFresh.LinkClicked
         'GetStockUpdateApi()
     End Sub
-    Private Sub CkDownToSqLite()
-        Try
-            Dim pName As String = "Download_stock_for_own"
-            Dim psList() As Process
-            psList = Process.GetProcesses()
-            For Each p As Process In psList
-                If (pName = p.ProcessName) Then
-                    MsgBox("Cloud မှ Data များ Local Database အတွင်း Download လုပ်နေသောကြောင့် ခဏစောင့်ပေးပါ။")
-                    Exit Sub
-                End If
-            Next p
-        Catch ex As Exception
-        End Try
-        MsgBox("Refesh သို့မဟုတ် ကိုနိပ်ပါ Barcode အား Register ထည့်သွင်းထားခြင်းမရှိပါ")
-    End Sub
+
 
     Private Sub btnFind_Click(sender As Object, e As EventArgs)
         FrmSerchStockItem.ShowDialog()

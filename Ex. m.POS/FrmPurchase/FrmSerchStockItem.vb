@@ -144,24 +144,7 @@ Public Class FrmSerchStockItem
                     .Columns(30).DataPropertyName = "FPrice"
                     .DataSource = dt
                 End With
-                If BackgroundWorker1.IsBusy = False Then
-                    Dim CtoL As Boolean = True
-                    Try
-                        Dim pName As String = "Download_stock_for_own"
-                        Dim psList() As Process
-                        psList = Process.GetProcesses()
-                        For Each p As Process In psList
-                            If (pName = p.ProcessName) Then
-                                CtoL = False
-                                Exit Sub
-                            End If
-                        Next p
-                    Catch ex As Exception
-                    End Try
-                    If CtoL = True Then
-                        BackgroundWorker1.RunWorkerAsync()
-                    End If
-                End If
+
             End If
             If chkStock.Checked = False Then
                 ChkVisi(False)
@@ -384,7 +367,7 @@ Public Class FrmSerchStockItem
         End With
     End Sub
 
-    Private Sub BackgroundWorker1_DoWork(sender As Object, e As DoWorkEventArgs) Handles BackgroundWorker1.DoWork
+    Private Sub BackgroundWorker1_DoWork(sender As Object, e As DoWorkEventArgs)
         FillCopy_SqLite_() '"TblBankAcc", Qry_BAcc)
     End Sub
     Private Sub FillCopy_SqLite_()

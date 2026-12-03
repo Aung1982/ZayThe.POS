@@ -1163,24 +1163,6 @@ Public Class UC_P2
                     With FrmSerchStockItemII
                         .lblAll.Visible = True
                     End With
-                    'Else
-                    '    With FrmSerchStockItemII
-                    '        .lblAll.Visible = False
-                    '        .lblF1.Visible = False
-                    '    End With
-                    'End If
-                    Dim pName As String = "Download_stock_for_own"
-                    Dim psList() As Process
-                    psList = Process.GetProcesses()
-                    For Each p As Process In psList
-                        If (pName = p.ProcessName) Then
-                            'MsgBox("Cloud မှ Data များ Local Database အတွင်း Download လုပ်နေသောကြောင့် ခဏစောင့်ပေးပါ။")
-                            'Exit Sub
-                            With FrmSerchStockItemII
-                                .lblAll.Visible = False
-                            End With
-                        End If
-                    Next p
                 Catch ex As Exception
                 End Try
                 Panel3.Visible = False
@@ -2463,22 +2445,6 @@ Public Class UC_P2
     End Sub
 
 #End Region
-    Private Function CkDownToSqLite() As String
-        Try
-            Dim pName As String = "Download_stock_for_own"
-            Dim psList() As Process
-            psList = Process.GetProcesses()
-            For Each p As Process In psList
-                If (pName = p.ProcessName) Then
-                    Return "Cloud မှ Data များ Local Database အတွင်း Download လုပ်နေသောကြောင့် ခဏစောင့်ပေးပါ။"
-                End If
-            Next p
-        Catch ex As Exception
-            Return ""
-        End Try
-        Return ""
-        ' MsgBox("Barcode အား Register ထည့်သွင်းထားခြင်းမရှိပါ သို့မဟုတ် Refesh ကိုနိပ်ပါ!")
-    End Function
 
     Private Sub BtnNew_Click(sender As Object, e As EventArgs) Handles BtnNew.Click
         Btn_New.BackgroundImage = My.Resources.add_customer

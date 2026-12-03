@@ -70,17 +70,20 @@ Public Class FrmAddBank
         jsonObjectnew("RegKey") = RegKey
         jsonObjectnew("txtBName") = txtBName.Text
         jsonObjectnew("txtAmount") = ChangeNumber(txtAmount.Text).ToString
+        Dim Std As String = GetID_to_String_off("SELECT AccNo FROM TblBankAcc  WHERE AccNo = '" & txtOName.Text & "' LIMIT 1")
+        jsonObjectnew("Std") = Std
+        jsonObjectnew("RegAcNo") = RegAcNo
         Dim jsonToSendnew As String = jsonObjectnew.ToString()
         Dim responseDictnew As Dictionary(Of String, Object) = PostJsonToApi("Setting/AddBankAccount", jsonToSendnew)
         If responseDictnew.ContainsKey("message") Then
             If responseDictnew("std") = 0 Then
-                If txtOName.Text = "" Then
-                    M_Lite = "INSERT INTO TblBankAcc (BName,OAmt,AccNo) values ('"
-                    M_Lite = M_Lite & txtBName.Text & "','" & ChangeNumber(txtAmount.Text) & "','" & txtAcNo.Text & "');"
-                Else
-                    Dim Std As String = GetID_to_String_off("SELECT AccNo FROM TblBankAcc  WHERE AccNo = '" & txtOName.Text & "' LIMIT 1")
-                    M_Lite = "Update TblBankAcc Set BName = '" & txtBName.Text & "',OAmt = '" & ChangeNumber(txtAmount.Text) & "',AccNo = '" & txtAcNo.Text & "' Where AccNo = '" & Std & "';"
-                End If
+                'If txtOName.Text = "" Then
+                '    M_Lite = "INSERT INTO TblBankAcc (BName,OAmt,AccNo) values ('"
+                '    M_Lite = M_Lite & txtBName.Text & "','" & ChangeNumber(txtAmount.Text) & "','" & txtAcNo.Text & "');"
+                'Else
+                '    'Dim Std As String = GetID_to_String_off("SELECT AccNo FROM TblBankAcc  WHERE AccNo = '" & txtOName.Text & "' LIMIT 1")
+                '    M_Lite = "Update TblBankAcc Set BName = '" & txtBName.Text & "',OAmt = '" & ChangeNumber(txtAmount.Text) & "',AccNo = '" & txtAcNo.Text & "' Where AccNo = '" & Std & "';"
+                'End If
                 CreateTBL_Off(M_Lite)
                 txtBName.Text = ""
                 txtAmount.Text = "0"

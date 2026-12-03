@@ -284,15 +284,9 @@ Public Class FrmSpEdit
     Private Sub LoadUnit()
         Dim ds As New DataSet
         ds = New DataSet()
-        'If SrvCloud = "f" Then
-        '    Dim da As SqlDataAdapter
-        '    da = New SqlDataAdapter("Select UName From TblUnit Where Std <> 'pk'", conn)
-        '    da.Fill(ds, "A")
-        'Else
         Dim da As SQLiteDataAdapter
-            da = New SQLiteDataAdapter("Select UName From TblUnit Where Std <> 'pk'", con_off)
+        da = New SQLiteDataAdapter("Select UName From TblUnit Where Std <> 'pk'", con_off)
             da.Fill(ds, "A")
-        'End If
 
         Dim R As DataRow = ds.Tables("A").NewRow
         R("UName") = ""
@@ -486,9 +480,9 @@ Public Class FrmSpEdit
                 If GTbl = "TblBalance" Then
                     MsgBox("ဝင်ငွေ ထွက်ငွေ ခေါင်းစဉ် ကိုဖျက်မရပါ။")
                 End If
+
                 Dim AID_ As Integer = 0
                 Dim AID_SqLite As Integer = 0
-                'Dim rKey As String = ""
                 Dim Name_ As String = DgvEdit.CurrentRow.Cells(1).Value.ToString
                 If GTbl = "TblServices" Or GTbl = "TblBankAcc" Then
                     AID_ = DgvEdit.CurrentRow.Cells(4).Value
@@ -508,10 +502,7 @@ Public Class FrmSpEdit
                             AID_SqLite = GetString_to_ID_off("Select AID From TblBankAcc Where AccNo = '" & Name_ & "' LIMIT 1")
                         End If
                     End If
-                    'end bank
-                    'If GTbl = "TblServices" Then
-                    '    AID_SqLite = GetString_to_ID_off("Select AID From TblServices Where SName = '" & Name_ & "' LIMIT 1")
-                    'End If
+
                     If GTbl = "TblCounter" Then
                         If LoginCounter = Name_ Then
                             MsgBox("လက်ရှိအသုံးပြုနေသော Counter ဖြစ်သည် ဖျက်မရပါ။")
@@ -532,7 +523,8 @@ Public Class FrmSpEdit
                         Else
                             AID_SqLite = GetString_to_ID_off("Select AID From TblStore Where Store = '" & Name_ & "' LIMIT 1")
                         End If
-                        PPtStore = "Update TblAccount Set PrttStore = '' Where rKey = '" & RegKey & "';"
+
+                        PPtStore = "have" '"Update TblAccount Set PrttStore = '' Where rKey = '" & RegKey & "';"
                         StrMsg = "ဆိုင် / ဆိုင်ခွဲများကို ပြင်ခြင်း / ဖျက်ခြင်းများ ပြုလုပ်လျှင် Account အလိုက် ခွင့်ပြု့ ဆိုင် / ဆိုင်ခွဲများ ပြန်လည် သတ်မှတ်ပေးရမည်။"
                     End If
                     'Check For Catg
@@ -548,9 +540,19 @@ Public Class FrmSpEdit
 
                     Dim Std As Boolean = False
                     Dim jsonObjectnew As New JObject()
-                    jsonObjectnew("SqlQuy") = "Delete From " & GTbl & " where AID = '" & AID_ & "';" & PPtStore
-                    Dim jsonToSendnew As String = jsonObjectnew.ToString()
-                    Dim responseDictnew As Dictionary(Of String, Object) = PostJsonToApi("Shop/DoExecuteQuery", jsonToSendnew)
+                    'jsonObjectnew("SqlQuy") = "Delete From " & GTbl & " where AID = '" & AID_ & "';" & PPtStore
+                    jsonObjectnew("RegKey") = RegKey
+                    jsonObjectnew("AID") = AID_.ToString
+                    jsonObjectnew("Tbl") = GTbl
+                    jsonObjectnew("PrttStore") = PPtStore
+                    jsonObjectnew("LoginDate") = LoginDate.ToString("yyyy-MM-dd")
+                    jsonObjectnew("LoginUser") = LoginUser
+                    jsonObjectnew("Name_") = Name_
+                    jsonObjectnew("RegAcNo") = RegAcNo
+                    jsonObjectnew("DoAction") = DoAction
+                    jsonObjectnew("AID_SqLite") = AID_SqLite
+                    Dim jsonToSendnew As String = jsonObjectnew.ToString() '"Shop/DoExecuteQuery"
+                    Dim responseDictnew As Dictionary(Of String, Object) = PostJsonToApi("Setting/DoDeleteShopOtherTable", jsonToSendnew)
                     If responseDictnew.ContainsKey("message") Then
                         If responseDictnew("std") = 0 Then
                             Std = True
@@ -561,26 +563,6 @@ Public Class FrmSpEdit
 
                     ' If CreateTBL("Delete From " & GTbl & " where AID = '" & AID_ & "';" & PPtStore) = True Then
                     If Std Then
-                        Dim sqLite_ As String = ""
-                        Select Case DoAction
-                            Case "TblBankAcc"
-                                sqLite_ = "Delete From " & GTbl & " where AID = '" & AID_SqLite & "'"
-                            Case "TblCounter"
-                                sqLite_ = "Delete From " & GTbl & " where AID = '" & AID_SqLite & "'"
-                            Case "TblStore"
-                                sqLite_ = "Delete From " & GTbl & " where AID = '" & AID_SqLite & "'"
-                            Case "TblCatg"
-                                sqLite_ = "Delete From " & GTbl & " where AID = '" & AID_SqLite & "'"
-                            Case "Unit"
-                                sqLite_ = "Delete From TblUnit where UName = '" & Name_ & "' and Std <> 'Pk'"
-                            Case "UnitPk"
-                                sqLite_ = "Delete From TblUnit where UName = '" & Name_ & "' and Std = 'Pk'"
-                            Case "Service"
-                                sqLite_ = "Delete From TblServices where SName = '" & Name_ & "'"
-                            Case "SPName"
-                                sqLite_ = "Delete From TblSaleInSP where SPName = '" & Name_ & "'"
-                        End Select
-                        If sqLite_ <> "" Then CreateTBL_Off(sqLite_)
                         DgvEdit.Rows.Remove(DgvEdit.CurrentRow)
                         MsgBox("Delete Complete! " & StrMsg)
                     End If
@@ -592,6 +574,136 @@ Public Class FrmSpEdit
 
         End Try
     End Sub
+
+    'Private Sub Dele()
+    '    MenuStrip1.Hide()
+    '    Try
+    '        Dim PPtStore As String = ""
+    '        Dim StrMsg As String = ""
+    '        Dim d2 As Integer = MessageBox.Show("You want to Delete?", "Warning", MessageBoxButtons.YesNo, MessageBoxIcon.Exclamation)
+    '        If d2 = 6 Then
+    '            Dim GTbl As String = GetDbTbl()
+    '            If GTbl = "" Then
+    '                MsgBox("Invalid Delete!")
+    '            End If
+    '            If GTbl = "TblBalance" Then
+    '                MsgBox("ဝင်ငွေ ထွက်ငွေ ခေါင်းစဉ် ကိုဖျက်မရပါ။")
+    '            End If
+
+    '            Dim AID_ As Integer = 0
+    '            Dim AID_SqLite As Integer = 0
+    '            Dim Name_ As String = DgvEdit.CurrentRow.Cells(1).Value.ToString
+    '            If GTbl = "TblServices" Or GTbl = "TblBankAcc" Then
+    '                AID_ = DgvEdit.CurrentRow.Cells(4).Value
+    '            Else
+    '                AID_ = DgvEdit.CurrentRow.Cells(2).Value
+    '            End If
+    '            'TblBankAcc
+    '            If AID_ > 0 Then
+    '                'bank
+    '                If GTbl = "TblBankAcc" Then
+    '                    Name_ = DgvEdit.CurrentRow.Cells(2).Value.ToString
+    '                    Dim Chk_AID As Integer = GetString_to_ID("Select Top(1) AID From TblBalance Where CashType = N'" & Name_ & "' and rKey = '" & RegKey & "'")
+    '                    If Chk_AID > 0 Then
+    '                        MsgBox("Already Used, Can't Delete!")
+    '                        Exit Sub
+    '                    Else
+    '                        AID_SqLite = GetString_to_ID_off("Select AID From TblBankAcc Where AccNo = '" & Name_ & "' LIMIT 1")
+    '                    End If
+    '                End If
+    '                'end bank
+    '                'If GTbl = "TblServices" Then
+    '                '    AID_SqLite = GetString_to_ID_off("Select AID From TblServices Where SName = '" & Name_ & "' LIMIT 1")
+    '                'End If
+    '                If GTbl = "TblCounter" Then
+    '                    If LoginCounter = Name_ Then
+    '                        MsgBox("လက်ရှိအသုံးပြုနေသော Counter ဖြစ်သည် ဖျက်မရပါ။")
+    '                        Exit Sub
+    '                    End If
+    '                    AID_SqLite = GetString_to_ID_off("Select AID From TblCounter Where Counter = '" & Name_ & "' LIMIT 1")
+    '                End If
+
+    '                If GTbl = "TblStore" Then
+    '                    If LoginStore = Name_ Then
+    '                        MsgBox("လက်ရှိအသုံးပြုနေသော ဆိုင်/ဆိုင်ခွဲ ဖြစ်သည် ဖျက်မရပါ။")
+    '                        Exit Sub
+    '                    End If
+    '                    Dim Chk_AID As Integer = GetString_to_ID("Select Top(1) AID From TblStock Where Store = N'" & Name_ & "' and rKey = '" & RegKey & "'")
+    '                    If Chk_AID > 0 Then
+    '                        MsgBox("Already Used, Can't Delete!")
+    '                        Exit Sub
+    '                    Else
+    '                        AID_SqLite = GetString_to_ID_off("Select AID From TblStore Where Store = '" & Name_ & "' LIMIT 1")
+    '                    End If
+
+    '                    PPtStore = "have" '"Update TblAccount Set PrttStore = '' Where rKey = '" & RegKey & "';"
+    '                    StrMsg = "ဆိုင် / ဆိုင်ခွဲများကို ပြင်ခြင်း / ဖျက်ခြင်းများ ပြုလုပ်လျှင် Account အလိုက် ခွင့်ပြု့ ဆိုင် / ဆိုင်ခွဲများ ပြန်လည် သတ်မှတ်ပေးရမည်။"
+    '                End If
+    '                'Check For Catg
+    '                If GTbl = "TblCatg" Then
+    '                    Dim Chk_AID As Integer = GetString_to_ID("Select Top(1) AID From TblStock Where Catg = N'" & Name_ & "' and rKey = '" & RegKey & "'")
+    '                    If Chk_AID > 0 Then
+    '                        MsgBox("Already Used, Can't Delete!")
+    '                        Exit Sub
+    '                    Else
+    '                        AID_SqLite = GetString_to_ID_off("Select AID From TblCatg Where Catg = '" & Name_ & "' LIMIT 1")
+    '                    End If
+    '                End If
+
+    '                Dim Std As Boolean = False
+    '                Dim jsonObjectnew As New JObject()
+    '                'jsonObjectnew("SqlQuy") = "Delete From " & GTbl & " where AID = '" & AID_ & "';" & PPtStore
+    '                jsonObjectnew("RegKey") = RegKey
+    '                jsonObjectnew("AID") = AID_.ToString
+    '                jsonObjectnew("Tbl") = GTbl
+    '                jsonObjectnew("PrttStore") = PPtStore
+    '                jsonObjectnew("LoginDate") = LoginDate.ToString("yyyy-MM-dd")
+    '                jsonObjectnew("LoginUser") = LoginUser
+    '                jsonObjectnew("Name_") = Name_
+    '                Dim jsonToSendnew As String = jsonObjectnew.ToString() '"Shop/DoExecuteQuery"
+    '                Dim responseDictnew As Dictionary(Of String, Object) = PostJsonToApi("Setting/DoDeleteShopOtherTable", jsonToSendnew)
+    '                If responseDictnew.ContainsKey("message") Then
+    '                    If responseDictnew("std") = 0 Then
+    '                        Std = True
+    '                    Else
+    '                        Std = False
+    '                    End If
+    '                End If
+
+    '                ' If CreateTBL("Delete From " & GTbl & " where AID = '" & AID_ & "';" & PPtStore) = True Then
+    '                If Std Then
+    '                    Dim sqLite_ As String = ""
+    '                    Select Case DoAction
+    '                        Case "TblBankAcc"
+    '                            sqLite_ = "Delete From " & GTbl & " where AID = '" & AID_SqLite & "'"
+    '                        Case "TblCounter"
+    '                            sqLite_ = "Delete From " & GTbl & " where AID = '" & AID_SqLite & "'"
+    '                        Case "TblStore"
+    '                            sqLite_ = "Delete From " & GTbl & " where AID = '" & AID_SqLite & "'"
+    '                        Case "TblCatg"
+    '                            sqLite_ = "Delete From " & GTbl & " where AID = '" & AID_SqLite & "'"
+
+    '                        Case "Unit"
+    '                            sqLite_ = "Delete From TblUnit where UName = '" & Name_ & "' and Std <> 'Pk'"
+    '                        Case "UnitPk"
+    '                            sqLite_ = "Delete From TblUnit where UName = '" & Name_ & "' and Std = 'Pk'"
+    '                        Case "Service"
+    '                            sqLite_ = "Delete From TblServices where SName = '" & Name_ & "'"
+    '                        Case "SPName"
+    '                            sqLite_ = "Delete From TblSaleInSP where SPName = '" & Name_ & "'"
+    '                    End Select
+    '                    If sqLite_ <> "" Then CreateTBL_Off(sqLite_)
+    '                    DgvEdit.Rows.Remove(DgvEdit.CurrentRow)
+    '                    MsgBox("Delete Complete! " & StrMsg)
+    '                End If
+    '            Else
+    '                MsgBox("Invalid Delete!")
+    '            End If
+    '        End If
+    '    Catch ex As Exception
+
+    '    End Try
+    'End Sub
 
     Private Sub Button1_Click(sender As Object, e As EventArgs) Handles Button1.Click
         Select Case DoAction

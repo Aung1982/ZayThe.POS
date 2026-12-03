@@ -54,7 +54,7 @@ Partial Class FrmCPwd
         Me.AutoScaleDimensions = New System.Drawing.SizeF(6.0!, 21.0!)
         Me.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font
         Me.BackColor = System.Drawing.Color.WhiteSmoke
-        Me.ClientSize = New System.Drawing.Size(185, 61)
+        Me.ClientSize = New System.Drawing.Size(185, 57)
         Me.Controls.Add(Me.LinkLabel1)
         Me.Controls.Add(Me.txtPwd)
         Me.Font = New System.Drawing.Font("Pyidaungsu", 9.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))

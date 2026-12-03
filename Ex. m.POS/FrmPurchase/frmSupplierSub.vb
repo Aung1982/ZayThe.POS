@@ -51,16 +51,16 @@ Public Class frmSupplierSub
         jsonObjectnew("YAmt") = YAmt.ToString
         jsonObjectnew("txtRemark") = txtRemark.Text
         jsonObjectnew("txtOrgName") = txtOrgName.Text
-
+        jsonObjectnew("RegAcNo") = RegAcNo
         Dim jsonToSendnew As String = jsonObjectnew.ToString()
         Dim responseDictnew As Dictionary(Of String, Object) = PostJsonToApi("Purchase/Add_SupplierSub", jsonToSendnew)
         If responseDictnew.ContainsKey("message") Then
             If responseDictnew("std") = 0 Then
-                Dim sqLiteUpdate As String = responseDictnew("sqlite")
+                'Dim sqLiteUpdate As String = responseDictnew("sqlite")
                 Last_S_Name = txtName.Text
-                If sqLiteUpdate <> "" Then
-                    CreateTBL_Off(sqLiteUpdate)
-                End If
+                'If sqLiteUpdate <> "" Then
+                '    CreateTBL_Off(sqLiteUpdate)
+                'End If
             Else
                 MsgBox(responseDictnew("message").ToString())
             End If

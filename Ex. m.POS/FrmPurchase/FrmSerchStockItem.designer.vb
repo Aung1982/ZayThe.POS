@@ -93,7 +93,6 @@ Partial Class FrmSerchStockItem
         Me.Column5 = New System.Windows.Forms.DataGridViewTextBoxColumn()
         Me.chkStock = New System.Windows.Forms.CheckBox()
         Me.cboSearch = New System.Windows.Forms.ComboBox()
-        Me.BackgroundWorker1 = New System.ComponentModel.BackgroundWorker()
         Me.cboDoType = New System.Windows.Forms.ComboBox()
         Me.btnFind = New System.Windows.Forms.Button()
         CType(Me.DGVStock, System.ComponentModel.ISupportInitialize).BeginInit()
@@ -478,10 +477,6 @@ Partial Class FrmSerchStockItem
         Me.cboSearch.Size = New System.Drawing.Size(480, 34)
         Me.cboSearch.TabIndex = 3340
         '
-        'BackgroundWorker1
-        '
-        Me.BackgroundWorker1.WorkerReportsProgress = True
-        '
         'cboDoType
         '
         Me.cboDoType.BackColor = System.Drawing.Color.White
@@ -575,7 +570,6 @@ Partial Class FrmSerchStockItem
     Friend WithEvents Column3 As DataGridViewTextBoxColumn
     Friend WithEvents Column5 As DataGridViewTextBoxColumn
     Friend WithEvents cboSearch As ComboBox
-    Friend WithEvents BackgroundWorker1 As System.ComponentModel.BackgroundWorker
     Friend WithEvents cboDoType As ComboBox
     Friend WithEvents btnFind As Button
 End Class

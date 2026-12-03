@@ -11,16 +11,9 @@ Public Class FrmSupplierList
         DGV_AllList.Rows.Clear()
         Dim ds As New DataSet
         ds = New DataSet()
-        'If SrvCloud = "f" Then
-        '    Dim da As SqlDataAdapter
-        '    da = New SqlDataAdapter("Select  AID,SName,PhNo,Address,'' as Town From TblSProfile " & v1, conn)
-        '    da.Fill(ds, "A")
-        'Else
         Dim da As SQLiteDataAdapter
-            da = New SQLiteDataAdapter("Select  AID,SName,PhNo,Address,'' as Town From TblSProfile " & v1, con_off)
+        da = New SQLiteDataAdapter("Select  AID,SName,PhNo,Address,'' as Town From TblSProfile " & v1, con_off)
             da.Fill(ds, "A")
-        'End If
-
         If ds.Tables("A").Rows().Count > 0 Then
             For j As Integer = 0 To ds.Tables("A").Rows().Count - 1
                 DGV_AllList.Rows.Add()
@@ -32,7 +25,6 @@ Public Class FrmSupplierList
                     DGV_AllList.Rows(j).Cells(4).Value = .Item("Town").ToString
                     DGV_AllList.Rows(j).Height = 30
                     DGV_AllList.Rows(j).DefaultCellStyle.Font = Ft11
-
                 End With
             Next
         End If
@@ -46,14 +38,8 @@ Public Class FrmSupplierList
                         fit = "SName"
                     Case "ဖုန်းနံပါတ်"
                         fit = "PhNo"
-                        'Case "မြို့"
-                        '    fit = "Town"
                 End Select
-                'If SrvCloud = "f" Then
-                '    LoadCustomer(" Where " & fit & " like N'%" & txtSCName.Text & "%'  order by SName")
-                'Else
                 LoadCustomer(" Where UPPER(" & fit & ") like UPPER('%" & txtSCName.Text & "%')  order by SName")
-                'End If
             Else
                 LoadCustomer("")
             End If
@@ -63,11 +49,7 @@ Public Class FrmSupplierList
         Try
             txtSCName.Text = DGV_AllList.CurrentRow.Cells(0).Value
             txtSCName.Focus()
-
             Dim cAID As String = GetID_to_String_off("Select AID From TblSProfile Where SName = '" & txtSCName.Text & "' LIMIT 1")
-            'If SrvCloud = "f" Then
-            '    cAID = GetID_to_String("Select Top(1) AID From TblSProfile Where SName = N'" & txtSCName.Text & "'")
-            'End If
             If cAID <> "" Then
                 UC_P2.CustName = txtSCName.Text
                 UC_P2.CustID = cAID
@@ -85,9 +67,6 @@ Public Class FrmSupplierList
                     txtSCName.Text = DGV_AllList.CurrentRow.Cells(0).Value
                     txtSCName.Focus()
                     Dim cAID As String = GetID_to_String_off("Select AID From TblSProfile Where SName = '" & txtSCName.Text & "' LIMIT 1")
-                    'If SrvCloud = "f" Then
-                    '    cAID = GetID_to_String("Select Top(1) AID From TblSProfile Where SName = N'" & txtSCName.Text & "'")
-                    'End If
                     If cAID <> "" Then
                         UC_P2.CustName = txtSCName.Text
                         UC_P2.CustID = cAID
@@ -110,9 +89,6 @@ Public Class FrmSupplierList
                 End If
             Case Keys.Enter
                 Dim cAID As String = GetID_to_String_off("Select AID From TblSProfile Where SName = '" & txtSCName.Text & "' LIMIT 1")
-                'If SrvCloud = "f" Then
-                '    cAID = GetID_to_String("Select Top(1) AID From TblSProfile Where SName = N'" & txtSCName.Text & "'")
-                'End If
                 If cAID <> "" Then
                     UC_P2.CustName = txtSCName.Text
                     UC_P2.CustID = cAID
@@ -269,17 +245,13 @@ Public Class FrmSupplierList
     '        Exit Sub
     '    End If
     'End Sub
+
     Private Sub Del_Profile()
         Dim AID_ As String = DGV_AllList.CurrentRow.Cells(3).Value.ToString
         If AID_ = "" Then
             MsgBox("No Data!")
             Exit Sub
         End If
-        'If Intr_Condi = False Then
-        '    MsgBox("Offline mode ဖြင့် ဖျက်မရပါ")
-        '    Exit Sub
-        'End If
-
         Try
             Dim jsonObjectnew As New JObject()
             jsonObjectnew("AID") = AID_
@@ -287,23 +259,17 @@ Public Class FrmSupplierList
             jsonObjectnew("LoginUser") = LoginUser
             jsonObjectnew("LoginDate") = LoginDate
             jsonObjectnew("SupName") = DGV_AllList.CurrentRow.Cells(0).Value.ToString
+            jsonObjectnew("RegAcNo") = RegAcNo
             Dim jsonToSendnew As String = jsonObjectnew.ToString()
             Dim responseDictnew As Dictionary(Of String, Object) = PostJsonToApi("Purchase/Del_Profile_Supplier", jsonToSendnew)
             If responseDictnew.ContainsKey("message") Then
                 If responseDictnew("std") = 0 Then
-                    CreateTBL_Off("Delete from TblSProfile Where AID = '" & AID_ & "';")
+                    'CreateTBL_Off("Delete from TblSProfile Where AID = '" & AID_ & "';")
                     DGV_AllList.Rows.Remove(DGV_AllList.CurrentRow)
                     MsgBox("Complete!")
-                    '  String Del = "Delete from TblSProfile Where AID = '" + AID + "';";  -- ဒီ အပိုင်းကိုနောက်မှ ထပ်ထည့်ရန်
-                    ' Dim oth_ As String = SqLiteUpdateStock("Supplier©" & Del, "TblStockUpd") 
-
-                    'CreateTBL_Off("Delete from TblSProfile Where AID = '" & AID.Text & "';")
-                    'SendNoti("", "Delete from TblSProfile Where AID = '" & AID.Text & "'«")
-                    'FrmSupplierInList.DGV_AllList.Rows.Remove(FrmSupplierInList.DGV_AllList.CurrentRow)
                 End If
                 MsgBox(responseDictnew("message").ToString)
             End If
-            'End If
         Catch ex As Exception
             MsgBox("Error: " & ex.Message)
         End Try

@@ -4,21 +4,6 @@ Imports Newtonsoft.Json.Linq
 Public Class FrmLogin
     Private myProcess As Process
     Private myProcess_B As Process
-    Private Sub KillPrvExe()
-        Try
-            Dim listProc() As System.Diagnostics.Process
-            listProc = System.Diagnostics.Process.GetProcessesByName("Download_stock_for_own")
-            If listProc.Length > 0 Then
-                myProcess.WaitForExit(10000)
-                If Not myProcess.HasExited Then
-                    myProcess.Kill()
-                End If
-                Threading.Thread.Sleep(1)
-            End If
-        Catch ex As Exception
-
-        End Try
-    End Sub
 
     Private Sub txtUName_TextChanged(sender As Object, e As EventArgs) Handles txtUName.TextChanged
         If (txtUName.Text = "Enter Account No. . . .") Then
@@ -68,6 +53,7 @@ Public Class FrmLogin
             MsgBox("Wrong User Name or Password!")
         End If
     End Sub
+
     'Replace only the existing LoginDo() method in the login form.
     'Private Sub LoginDo()
     '    lblFocus.Focus()
@@ -363,7 +349,6 @@ Public Class FrmLogin
                 Dim rspDict As Dictionary(Of String, Object) = PostJsonToApi("Shop/DoAccountLogin", jsonSend)
                 If rspDict.ContainsKey("message") Then
                     If rspDict("std") = 0 Then
-                        If Intr_Condi = True Then KillPrvExe()
                         SaveUserNameAndpwd()
                         RegAcNo = txtUName.Text
                         OffLineSale_have = 1

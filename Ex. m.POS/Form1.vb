@@ -285,7 +285,6 @@ Public Class Form1
             If Me.IsDisposed OrElse Me.Disposing Then Return
             If isOnline Then
                 btnConnection.BackgroundImage = My.Resources.connect
-                If Not chk_Down Then CkDownToLocal()
             Else
                 btnConnection.BackgroundImage = My.Resources.connect_no
             End If
@@ -309,7 +308,6 @@ Public Class Form1
             If Me.IsDisposed OrElse Me.Disposing Then Return
             If isOnline Then
                 btnConnection.BackgroundImage = My.Resources.connect
-                If Not chk_Down Then CkDownToLocal()
             Else
                 btnConnection.BackgroundImage = My.Resources.connect_no
             End If
@@ -317,14 +315,6 @@ Public Class Form1
             _checkingConnection = False
         End Try
 
-        'If IsConnectedToInternet() = True Then
-        '    btnConnection.BackgroundImage = My.Resources.connect
-        '    'If chk_Down = False Then CkDownToLocal()
-        'Else
-        '    btnConnection.BackgroundImage = My.Resources.connect_no
-        'End If
-
-        'lblSfVr.Text = "version " & sf_version
         BtnImage()
         SetClr()
 
@@ -900,34 +890,6 @@ Public Class Form1
     '    lblDfStore.Text = ""
     'End Sub
 
-    Private Sub CkDownToLocal()
-        Dim dwn_ As Boolean = True
-        Try
-            Dim pName As String = "Download_stock_for_own"
-            Dim psList() As Process
-            psList = Process.GetProcesses()
-            For Each p As Process In psList
-                If (pName = p.ProcessName) Then
-                    btnDownload.BackgroundImage = My.Resources.download_data
-                    dwn_ = True
-                    Exit Sub
-                End If
-            Next p
-            dwn_ = False
-            If dwn_DefineStore = 1 Then dwn_DefineStore = 2
-        Catch ex As Exception
-        End Try
-
-        If dwn_ = False Then
-            chk_Down = True
-            btnDownload.BackgroundImage = My.Resources.down_empty
-            If dwn_DefineStore = 2 Then
-                If System.IO.File.Exists(Application.StartupPath & "\DbBackground.exe") Then Process.Start(Application.StartupPath & "\DbBackground.exe", RegAcNo)
-            End If
-        End If
-
-    End Sub
-
     Private Sub PictureBox3_Click(sender As Object, e As EventArgs) Handles PictureBox3.Click, lblSalerName.Click
         'St_SaleInSP = 1 Then
         FrmSelectSalePerson.ShowDialog()
@@ -947,5 +909,7 @@ Public Class Form1
     Private Sub PictureBox1_Click(sender As Object, e As EventArgs) Handles PictureBox1.Click
         Me.WindowState = FormWindowState.Minimized
     End Sub
+
+
 
 End Class

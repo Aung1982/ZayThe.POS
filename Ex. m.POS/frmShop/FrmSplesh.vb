@@ -421,7 +421,7 @@ Public Class FrmSplesh
         'HttpPrefix = SrvIPAddress
         'HttpPrefix = "http://" & SrvIPAddress & ":8065"
         'SrvIPAddress = SrvAddress.Replace("-", ".")
-        'HttpPrefix = "https://localhost:44392"
+        HttpPrefix = "https://localhost:44392"
         'https://tharapi.zaythe.shop
         BackgroundWorker1.ReportProgress(45)
         Dim p As Integer = 45
@@ -482,7 +482,7 @@ Public Class FrmSplesh
             Chk_SqliteDb()
 
             CreateConfig()
-                GetConfig_Reg()
+            GetConfig_Reg()
             GetConfig()
             Try
                 Dim str As String = GetID_to_String_off("Select Title From TblConfig Where Title = 'x_A5LeftMergin' LIMIT 1")
@@ -493,8 +493,6 @@ Public Class FrmSplesh
             Catch ex As Exception
 
             End Try
-
-
             Ho_AnnounceByShop = ""
             RegStd = False
             BackgroundWorker1.RunWorkerAsync()
@@ -659,6 +657,7 @@ Public Class FrmSplesh
         Next
         Return False
     End Function
+
     Private Function BandwidthPerSec_Check(ByVal NStatus As IPv4InterfaceStatistics) As Boolean
         Try
             Static LastUpload As Long = NStatus.BytesSent
@@ -674,6 +673,7 @@ Public Class FrmSplesh
             Return False
         End Try
     End Function
+
     Private Sub BandwidthPerSec(ByVal NStatus As IPv4InterfaceStatistics)
         Try
             Static LastUpload As Long = NStatus.BytesSent

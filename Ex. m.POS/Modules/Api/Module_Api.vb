@@ -195,6 +195,7 @@ Module Module_Api
             result.ErrorCode = -1
             result.Message = ex.Message
 
+            Debug.WriteLine(ex.ToString())
         End Try
 
         Return result
@@ -342,70 +343,6 @@ Module Module_Api
             If table.Columns.Count > 2 Then result.val_3 = table.Rows(0)(2).ToString()
         End If
     End Sub
-
-    ' New login response is an object: std, message, accessKey, account.
-    ' Convert account to a one-row DataTable for the existing LoginDo logic.
-    'Public Function LoginApiSession(uname As String, pwd As String, isDeliRmk As Boolean) As ApiResult
-    '    Dim result As ApiResult = NewApiResult()
-    '    LogoutApiSession()
-    '    Dim newSession As PosSessionState = Nothing
-    '    Try
-    '        Dim baseUri As Uri = ApiBaseUri()
-    '        If baseUri.Scheme <> Uri.UriSchemeHttps Then
-    '            Throw New InvalidOperationException("Session login requires HTTPS.")
-    '        End If
-    '        Dim body As New JObject()
-    '        body("RegKey") = RegKey
-    '        body("Uname") = uname
-    '        body("Pwd") = pwd
-    '        body("IsDeliRmk") = isDeliRmk
-    '        Dim target As New Uri(baseUri, "Auth/Login/" & Uri.EscapeDataString(DbName))
-    '        Dim response = SendApiAsync(HttpMethod.Post, target, body.ToString(Formatting.None), 60, Nothing, True).GetAwaiter().GetResult()
-    '        If Not response.Success Then
-    '            result.ErrorCode = response.StatusCode
-    '            result.Message = ResponseMessage(response.Body, response.ErrorMessage)
-    '            Return result
-    '        End If
-    '        Dim obj As JObject = JObject.Parse(response.Body)
-    '        Dim std As JToken = obj.GetValue("std", StringComparison.OrdinalIgnoreCase)
-    '        If std Is Nothing OrElse std.ToString() <> "0" Then
-    '            result.ErrorCode = -1
-    '            result.Message = ResponseMessage(response.Body, "Login failed.")
-    '            Return result
-    '        End If
-    '        Dim keyToken As JToken = obj.GetValue("accessKey", StringComparison.OrdinalIgnoreCase)
-    '        Dim key As String = If(keyToken Is Nothing, "", keyToken.ToString())
-    '        If String.IsNullOrWhiteSpace(key) Then Throw New InvalidOperationException("Login response does not contain an access key.")
-    '        newSession = New PosSessionState(baseUri, key)
-    '        Dim account As JObject = TryCast(obj.GetValue("account", StringComparison.OrdinalIgnoreCase), JObject)
-    '        If account Is Nothing Then Throw New InvalidOperationException("Login response does not contain account data.")
-    '        Dim rows As New JArray()
-    '        rows.Add(account.DeepClone())
-    '        Dim table As DataTable = rows.ToObject(Of DataTable)()
-    '        For Each field As String In New String() {"AID", "UserName", "PrttStore", "LogInStd_79", "Mac", "Blc", "DeliRmk"}
-    '            If Not table.Columns.Contains(field) Then
-    '                Throw New InvalidOperationException("Missing login account field: " & field)
-    '            End If
-    '        Next
-    '        SetTableResult(result, table)
-    '        result.Message = ResponseMessage(response.Body, "Login Complete")
-    '        SyncLock SessionLock
-    '            CurrentSession = newSession
-    '            SessionExpired = False
-    '        End SyncLock
-    '    Catch ex As TaskCanceledException
-    '        result.Success = False
-    '        result.ErrorCode = -2
-    '        result.Message = "Request Timeout"
-    '    Catch ex As Exception
-    '        result.Success = False
-    '        result.ErrorCode = -1
-    '        result.Message = ex.Message
-    '    Finally
-    '        If Not result.Success AndAlso newSession IsNot Nothing Then RevokeSession(newSession)
-    '    End Try
-    '    Return result
-    'End Function
 
     Private Sub RevokeSession(session As PosSessionState)
         Try
@@ -661,8 +598,62 @@ Module Module_Api
         End If
 
     End Sub
+    '===============================
+    Public Function FillCopy_SqLite_Stock(ByVal TblName As String, ByVal st As String) As String
+        Try
+            If Not String.Equals(TblName, "TblStock", StringComparison.OrdinalIgnoreCase) Then
+                Throw New ArgumentException("Unsupported stock table: " & TblName)
+            End If
+            Dim target As New Uri(HttpPrefix.TrimEnd("/"c) & "/api/Updated/getStockChanges/" & Uri.EscapeDataString(DbName))
+            '       Dim response = SendApiAsync(HttpMethod.Post, target, body.ToString(), 60, Nothing, True).GetAwaiter().GetResult()
+            Dim fetchStock As Func(Of JObject, String) = Function(body As JObject) As String
+                                                             Dim response = SendApiAsync_DrtKey(HttpMethod.Post, target, body.ToString(Formatting.None), 60, True).GetAwaiter().GetResult()
+                                                             If response.StatusCode < 200 OrElse response.StatusCode >= 300 Then
+                                                                 Throw New HttpRequestException("Stock sync HTTP " & response.StatusCode & " - " & response.Reason)
+                                                             End If
+                                                             Return response.Body
+                                                         End Function
 
-
+            StockCacheSync.SyncStock(SqLiteconnString, RegKey, st, fetchStock,
+            Function(name As String) MMWords(name))
+            Return ""
+        Catch ex As Exception
+            System.Diagnostics.Trace.TraceError(
+            "FillCopy_SqLite_Stock failed for {0}: {1}", st, ex.Message)
+            Return TblName
+        End Try
+    End Function
+    Private Async Function SendApiAsync_DrtKey(method As HttpMethod, target As Uri, json As String, seconds As Integer, Optional forceSecure As Boolean = False) As Task(Of ApiHttpResponse)
+        Dim client As New HttpClient ' = If(session IsNot Nothing OrElse forceSecure, SecureClient, LegacyClient)
+        Using cts As New CancellationTokenSource(TimeSpan.FromSeconds(seconds))
+            Using request As New HttpRequestMessage(method, target)
+                request.Headers.Accept.ParseAdd("application/json")
+                'If session IsNot Nothing Then
+                request.Headers.Add("X-Zaythe-Access-Key", PublicSessionKey)
+                'End If
+                If method = HttpMethod.Post Then
+                    request.Content = New StringContent(If(json, ""), Encoding.UTF8, "application/json")
+                End If
+                Using response As HttpResponseMessage = Await client.SendAsync(request, cts.Token).ConfigureAwait(False)
+                    Dim result As New ApiHttpResponse With {
+                        .StatusCode = CInt(response.StatusCode),
+                        .Reason = response.ReasonPhrase,
+                        .Body = Await response.Content.ReadAsStringAsync().ConfigureAwait(False)
+                    }
+                    If result.StatusCode = 401 Then
+                        result.Expired = True
+                        'SyncLock SessionLock
+                        '    If CurrentSession Is session Then
+                        '        CurrentSession = Nothing
+                        '        SessionExpired = True
+                        '    End If
+                        'End SyncLock
+                    End If
+                    Return result
+                End Using
+            End Using
+        End Using
+    End Function
 End Module
 
 
