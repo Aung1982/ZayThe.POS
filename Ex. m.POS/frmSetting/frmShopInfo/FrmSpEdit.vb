@@ -91,13 +91,14 @@ Public Class FrmSpEdit
     '    End Try
     'End Sub
 
-    Public Sub ReportSellByDate(ByVal v1 As String, ByVal FindType As String)
+    Public Sub ReportSellByDate() 'ByVal v1 As String, ByVal FindType As String)
         Try
-            '=========
+
             Dim dt As DataTable
             Dim jsonObject As New JObject()
             jsonObject("RegKey") = RegKey
-            jsonObject("Qury") = v1
+            'jsonObject("Qury") = v1
+            jsonObject("DoAction") = DoAction
             Dim jsonToSend As String = jsonObject.ToString()
             Dim api As ApiResult = PostJsonToApi_2("Setting/GetSpEdit", jsonToSend)
             If api.Success Then
@@ -118,13 +119,13 @@ Public Class FrmSpEdit
                     .Columns(1).HeaderText = "အမည်"
                     .Columns(1).Width = 250
 
-                    If FindType = "InOut" Then
+                    If DoAction = "InOut" Then
                         .Columns(2).Visible = False
                         .Columns(3).Visible = False
                         .Columns(4).Visible = False
                         .Columns(5).Visible = False
                     End If
-                    If FindType = "Bank" Then
+                    If DoAction = "Bank" Then
                         .Columns(1).HeaderText = "ဘဏ်"
                         .Columns(1).DataPropertyName = "gName"
 
@@ -143,7 +144,7 @@ Public Class FrmSpEdit
                         .Columns(3).Visible = True
                     Else
 
-                        If (FindType = "Store" Or FindType = "Catg" Or FindType = "Unit" Or FindType = "Counter" Or FindType = "UnitPk" Or FindType = "SPName") Then
+                        If (DoAction = "Store" Or DoAction = "Catg" Or DoAction = "Unit" Or DoAction = "Counter" Or DoAction = "UnitPk" Or DoAction = "SPName") Then
                             .Columns(2).DataPropertyName = "AID"
                             .Columns(3).DataPropertyName = "rKey"
 
@@ -151,7 +152,7 @@ Public Class FrmSpEdit
                             .Columns(3).Visible = False
                         End If
 
-                        If (FindType = "Service") Then
+                        If (DoAction = "Service") Then
                             .Columns(2).Visible = True
                             .Columns(3).Visible = True
 
@@ -327,32 +328,32 @@ Public Class FrmSpEdit
         DgvEdit.Visible = True
         DataGridView1.Visible = False
         Button1.Visible = False
-        Dim Rnt As String = ""
+        'Dim Rnt As String = ""
         Select Case DoAction
             Case "Store"
                 Button1.Visible = True
                 Button1.Text = "ဆိုင်/ဆိုင်ခွဲထည့်ရန်"
-                Rnt = "Select ROW_NUMBER() OVER(ORDER BY AID ASC) AS Row,Store As gName,AID,rKey From TblStore Where rKey = '" & RegKey & "'"
+                'Rnt = "Select ROW_NUMBER() OVER(ORDER BY AID ASC) AS Row,Store As gName,AID,rKey From TblStore Where rKey = '" & RegKey & "'"
             Case "Counter"
                 Button1.Visible = True
                 Button1.Text = "ကောင်တာထည့်ရန်"
-                Rnt = "Select ROW_NUMBER() OVER(ORDER BY AID ASC) AS Row,Counter As gName,AID,rKey From TblCounter Where rKey = '" & RegKey & "'"
+                'Rnt = "Select ROW_NUMBER() OVER(ORDER BY AID ASC) AS Row,Counter As gName,AID,rKey From TblCounter Where rKey = '" & RegKey & "'"
             Case "Catg"
                 Button1.Visible = True
                 Button1.Text = "အမျိုးအစား ထည့်ရန်"
-                Rnt = "Select ROW_NUMBER() OVER(ORDER BY AID ASC) AS Row,Catg As gName,AID,rKey From TblCatg Where rKey = '" & RegKey & "'"
+                'Rnt = "Select ROW_NUMBER() OVER(ORDER BY AID ASC) AS Row,Catg As gName,AID,rKey From TblCatg Where rKey = '" & RegKey & "'"
             Case "Unit"
-                Rnt = "Select ROW_NUMBER() OVER(ORDER BY AID ASC) AS Row,UName As gName,AID,rKey From TblUnit Where rKey = '" & RegKey & "' and Std <> 'pk'"
+                'Rnt = "Select ROW_NUMBER() OVER(ORDER BY AID ASC) AS Row,UName As gName,AID,rKey From TblUnit Where rKey = '" & RegKey & "' and Std <> 'pk'"
             Case "UnitPk"
-                Rnt = "Select ROW_NUMBER() OVER(ORDER BY AID ASC) AS Row,UName As gName,AID,rKey From TblUnit Where rKey = '" & RegKey & "' and Std = 'pk'"
+                'Rnt = "Select ROW_NUMBER() OVER(ORDER BY AID ASC) AS Row,UName As gName,AID,rKey From TblUnit Where rKey = '" & RegKey & "' and Std = 'pk'"
             Case "Service"
                 Button1.Visible = True
                 Button1.Text = "ဝန်ဆောင်မှု ထည့်ရန်"
-                Rnt = "Select ROW_NUMBER() OVER(ORDER BY AID ASC) AS Row,SName As gName,Price,UName,AID,rKey From TblServices Where rKey = '" & RegKey & "'"
+                'Rnt = "Select ROW_NUMBER() OVER(ORDER BY AID ASC) AS Row,SName As gName,Price,UName,AID,rKey From TblServices Where rKey = '" & RegKey & "'"
             Case "Bank"
                 Button1.Visible = True
                 Button1.Text = "ဘဏ်အကောင့်ထည့်ရန်"
-                Rnt = "Select ROW_NUMBER() OVER(ORDER BY AID ASC) AS Row,BName As gName,OAmt as Price,AccNo As UName,AID,rKey From TblBankAcc Where rKey = '" & RegKey & "'"
+                'Rnt = "Select ROW_NUMBER() OVER(ORDER BY AID ASC) AS Row,BName As gName,OAmt as Price,AccNo As UName,AID,rKey From TblBankAcc Where rKey = '" & RegKey & "'"
             Case "InOut"
                 DgvEdit.Visible = False
                 DataGridView1.Visible = True
@@ -362,11 +363,12 @@ Public Class FrmSpEdit
                 Exit Sub
             Case "SPName"
                 'TblSaleInSP (AID int IDENTITY,SPName nvarchar(200),rKey
-                Rnt = "Select ROW_NUMBER() OVER(ORDER BY AID ASC) AS Row,SPName As gName,AID,rKey From TblSaleInSP Where rKey = '" & RegKey & "'"
+                'Rnt = "Select ROW_NUMBER() OVER(ORDER BY AID ASC) AS Row,SPName As gName,AID,rKey From TblSaleInSP Where rKey = '" & RegKey & "'"
                 Button1.Visible = True
                 Button1.Text = "အရောင်းဝန်ထမ်း ထည့်ရန်"
         End Select
-        ReportSellByDate(Rnt, DoAction)
+        ReportSellByDate() 'Rnt, DoAction)
+
     End Sub
     Private Sub Edit_Title()
         MenuStrip2.Hide()

@@ -265,80 +265,38 @@ Public Class UCSet_ULog
                 'ReportSellByDate(" Where Date BETWEEN '" & txtSDate.Text & "' AND '" & txtEDate.Text & "' and rKey = '" & RegKey & "'" & st)
                 GetLogInOut(txtSDate.Text, txtEDate.Text, cboBankAcc.Text)
             Case "Counter"
-                Dim m_ As String = ""
-                Select Case cboCtrFind.Text
-                    Case "ဆိုင်/ဆိုင်ခွဲ"
-                        m_ = " and Store = N'" & cboBankAcc.Text & "'"
-                    Case "ကောင်တာ"
-                        m_ = " and CtrName = N'" & cboBankAcc.Text & "'"
-                    Case "အသုံးပြုသူ"
-                        m_ = " and CasName = N'" & cboBankAcc.Text & "'"
-                End Select
-                ReportCtr(txtSDate.Text, txtEDate.Text, m_)'" Where IDate BETWEEN '" & txtSDate.Text & "' AND '" & txtEDate.Text & "' and rKey = '" & RegKey & "'" & m_)
+                'Dim m_ As String = ""
+                'Select Case cboCtrFind.Text
+                '    Case "ဆိုင်/ဆိုင်ခွဲ"
+                '        m_ = " and Store = N'" & cboBankAcc.Text & "'"
+                '    Case "ကောင်တာ"
+                '        m_ = " and CtrName = N'" & cboBankAcc.Text & "'"
+                '    Case "အသုံးပြုသူ"
+                '        m_ = " and CasName = N'" & cboBankAcc.Text & "'"
+                'End Select
+                ReportCtr(txtSDate.Text, txtEDate.Text, cboCtrFind.Text, cboBankAcc.Text)
             Case "Bank"
-                Dim Bk As String = ""
-                If cboBankAcc.Text <> "" Then
-                    Bk = " and CashType = N'" & cboBankAcc.Text & "'"
-                End If
-                If cboStore.Text <> "" Then
-                    Bk = Bk & " and Store = N'" & cboStore.Text & "'"
-                End If
-                ReportBank(txtSDate.Text, txtEDate.Text, Bk)
-                'ReportBank(" Where IDate BETWEEN '" & txtSDate.Text & "' AND '" & txtEDate.Text & "' and rKey = '" & RegKey & "'" & Bk)
+                'Dim Bk As String = ""
+                'If cboBankAcc.Text <> "" Then
+                '    Bk = " and CashType = N'" & cboBankAcc.Text & "'"
+                'End If
+                'If cboStore.Text <> "" Then
+                '    Bk = Bk & " and Store = N'" & cboStore.Text & "'"
+                'End If
+                ReportBank(txtSDate.Text, txtEDate.Text, cboBankAcc.Text, cboStore.Text)
+
         End Select
     End Sub
-    'Public Sub ReportBank(ByVal v1 As String)
-    '    Try
 
-    '        Dim da As SqlDataAdapter
-    '        Dim ds As New DataSet
-    '        Dim BName As String = "ISNULL((Select Top(1) BName From TblBankAcc As S Where S.AccNo = D.CashType),'') As BName,"
-    '        Dim S_Qry As String = "Select " & BName & "ROW_NUMBER() OVER(ORDER BY AID ASC) AS Row,IDate,CashType,InAmt,OutAmt,AID,Abt,Remark,Store From TblBalance As D " & v1 & " and CashType != 'CASH' Order By AID"
-    '        da = New SqlDataAdapter(S_Qry, conn) '" & v1 & "
-    '        da.Fill(ds, "E")
-    '        With Dgv_Bank
-    '            .DataSource = Nothing
-    '            If ds.Tables("E").Rows().Count > 0 Then
-    '                .AutoGenerateColumns = False
-    '                .ColumnCount = 10
-    '                .Columns(0).DataPropertyName = "Row"
-    '                .Columns(1).DataPropertyName = "IDate"
-    '                .Columns(2).DataPropertyName = "BName"
-    '                .Columns(3).DataPropertyName = "CashType"
-    '                .Columns(4).DataPropertyName = "InAmt"
-    '                .Columns(5).DataPropertyName = "OutAmt"
-    '                .Columns(6).DataPropertyName = "Store"
-    '                .Columns(7).DataPropertyName = "Abt"
-    '                .Columns(8).DataPropertyName = "Remark"
-    '                .Columns(9).DataPropertyName = "AID"
-
-    '                Dim R As DataRow = ds.Tables("E").NewRow
-    '                Dim r1 As Double = ds.Tables("E").Compute("SUM(InAmt)", "")
-    '                Dim r2 As Double = ds.Tables("E").Compute("SUM(OutAmt)", "")
-    '                R("CashType") = "Total"
-    '                R("InAmt") = r1
-    '                R("OutAmt") = r2
-    '                ds.Tables("E").Rows.Add(R)
-    '                .DataSource = ds.Tables("E")
-
-    '                .DefaultCellStyle.WrapMode = DataGridViewTriState.True
-    '                .AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCellsExceptHeaders
-    '                If .RowCount > 0 Then .Rows(.RowCount - 1).DefaultCellStyle.Font = Ft11b
-    '            End If
-    '        End With
-    '    Catch ex As Exception
-    '        MsgBox("Error: " & ex.Message)
-    '    End Try
-    'End Sub
-
-    Public Sub ReportBank(ByVal d1 As String, ByVal d2 As String, ByVal ad As String)
+    Public Sub ReportBank(ByVal d1 As String, ByVal d2 As String, ByVal Bank As String, ByVal Store As String)
         Try
             Dim dt As DataTable
             Dim jsonObject As New JObject()
             jsonObject("RegKey") = RegKey
             jsonObject("txtSDate") = d1
             jsonObject("txtEDate") = d2
-            jsonObject("adding") = ad
+            jsonObject("Bank") = Bank
+            jsonObject("Store") = Store
             Dim jsonToSend As String = jsonObject.ToString()
             Dim api As ApiResult = PostJsonToApi_2("Setting/GetBankRecord", jsonToSend)
             If api.Success Then
@@ -426,14 +384,15 @@ Public Class UCSet_ULog
     '        MsgBox("Error: " & ex.Message)
     '    End Try
     'End Sub
-    Public Sub ReportCtr(ByVal d1 As String, ByVal d2 As String, ByVal ad As String)
+    Public Sub ReportCtr(ByVal d1 As String, ByVal d2 As String, ByVal FindClm As String, ByVal FindDta As String)
         Try
             Dim dt As DataTable
             Dim jsonObject As New JObject()
             jsonObject("RegKey") = RegKey
             jsonObject("txtSDate") = d1
             jsonObject("txtEDate") = d2
-            jsonObject("adding") = ad
+            jsonObject("FindClm") = FindClm
+            jsonObject("FindDta") = FindDta
             Dim jsonToSend As String = jsonObject.ToString()
             Dim api As ApiResult = PostJsonToApi_2("Setting/GetCounterRecord", jsonToSend)
             If api.Success Then

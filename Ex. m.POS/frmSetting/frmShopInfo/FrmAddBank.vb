@@ -90,8 +90,8 @@ Public Class FrmAddBank
                 txtAcNo.Text = ""
                 txtOName.Text = ""
 
-                Dim Rnt As String = "Select ROW_NUMBER() OVER(ORDER BY AID ASC) AS Row,BName As gName,OAmt as Price,AccNo As UName,AID,rKey From TblBankAcc Where rKey = '" & RegKey & "'"
-                FrmSpEdit.ReportSellByDate(Rnt, "Bank")
+                'Dim Rnt As String = "Select ROW_NUMBER() OVER(ORDER BY AID ASC) AS Row,BName As gName,OAmt as Price,AccNo As UName,AID,rKey From TblBankAcc Where rKey = '" & RegKey & "'"
+                FrmSpEdit.ReportSellByDate() 'Rnt, "Bank")
                 If AID.Text <> "" Then
                     Me.Close()
                 End If

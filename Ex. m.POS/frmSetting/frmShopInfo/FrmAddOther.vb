@@ -239,7 +239,6 @@ Public Class FrmAddOther
     '    End If
     'End Sub
 
-
     Private Sub Button4_Click(sender As Object, e As EventArgs) Handles Button4.Click
         txtName.Text = txtName.Text.Trim
         txtName.Text = txtName.Text.Replace(vbCrLf, " ")
@@ -274,7 +273,6 @@ Public Class FrmAddOther
             Case "Counter"
                 '      Select Case Top(200) Counter, AID, rKey From TblCounter
                 Counter()
-
             Case "Catg"
                 Categories()
             Case "Unit"
@@ -352,8 +350,8 @@ Public Class FrmAddOther
             AllStoreLoad()
             txtName.Text = ""
 
-            Dim Rnt As String = "Select ROW_NUMBER() OVER(ORDER BY AID ASC) AS Row,SPName As gName,AID,rKey From TblSaleInSP Where rKey = '" & RegKey & "'"
-            FrmSpEdit.ReportSellByDate(Rnt, FrmSpEdit.DoAction)
+            'Dim Rnt As String = "Select ROW_NUMBER() OVER(ORDER BY AID ASC) AS Row,SPName As gName,AID,rKey From TblSaleInSP Where rKey = '" & RegKey & "'"
+            FrmSpEdit.ReportSellByDate() 'Rnt, FrmSpEdit.DoAction)
             If AID.Text <> "" Or FrmSpEdit.DoAction = "InOut" Then
                 txtOName.Text = ""
                 Me.Close()
@@ -386,10 +384,10 @@ Public Class FrmAddOther
             'If StrMsg <> "" Then
             '    MsgBox(StrMsg)
             'End If
-
-            Dim Rnt As String = "Select ROW_NUMBER() OVER(ORDER BY Abt ASC) AS Row,Abt As gName,0 as Price,'' As UName,0 as AID,'" & RegKey &
-            "' as rKey From TblBalance Where rKey = '" & RegKey & "'  and  CAID = 0 and SAID = 0 and Edit_Std = 0 Group By Abt"
-            FrmSpEdit.ReportSellByDate(Rnt, FrmSpEdit.DoAction)
+            'Dim Rnt As String = "Select ROW_NUMBER() OVER(ORDER BY Abt ASC) AS Row,Abt As gName,0 as Price,'' As UName,0 as AID,'" & RegKey &
+            '"' as rKey From TblBalance Where rKey = '" & RegKey & "'  and  CAID = 0 and SAID = 0 and Edit_Std = 0 Group By Abt"
+            'FrmSpEdit.ReportSellByDate(Rnt, FrmSpEdit.DoAction)
+            FrmSpEdit.Load_Title()
             If AID.Text <> "" Or FrmSpEdit.DoAction = "InOut" Then
                 txtOName.Text = ""
                 Me.Close()
@@ -423,8 +421,8 @@ Public Class FrmAddOther
             'If StrMsg <> "" Then
             '    MsgBox(StrMsg)
             'End If
-            Dim Rnt As String = "Select ROW_NUMBER() OVER(ORDER BY AID ASC) AS Row,UName As gName,AID,rKey From TblUnit Where rKey = '" & RegKey & "' and Std = 'Pk'"
-            FrmSpEdit.ReportSellByDate(Rnt, FrmSpEdit.DoAction)
+            'Dim Rnt As String = "Select ROW_NUMBER() OVER(ORDER BY AID ASC) AS Row,UName As gName,AID,rKey From TblUnit Where rKey = '" & RegKey & "' and Std = 'Pk'"
+            FrmSpEdit.ReportSellByDate() 'Rnt, FrmSpEdit.DoAction)
             If AID.Text <> "" Or FrmSpEdit.DoAction = "InOut" Then
                 txtOName.Text = ""
                 Me.Close()
@@ -457,8 +455,8 @@ Public Class FrmAddOther
             'If StrMsg <> "" Then
             '    MsgBox(StrMsg)
             'End If
-            Dim Rnt As String = "Select ROW_NUMBER() OVER(ORDER BY AID ASC) AS Row,UName As gName,AID,rKey From TblUnit Where rKey = '" & RegKey & "' and Std <> 'Pk'"
-            FrmSpEdit.ReportSellByDate(Rnt, FrmSpEdit.DoAction)
+            'Dim Rnt As String = "Select ROW_NUMBER() OVER(ORDER BY AID ASC) AS Row,UName As gName,AID,rKey From TblUnit Where rKey = '" & RegKey & "' and Std <> 'Pk'"
+            FrmSpEdit.ReportSellByDate() 'Rnt, FrmSpEdit.DoAction)
             If AID.Text <> "" Or FrmSpEdit.DoAction = "InOut" Then
                 txtOName.Text = ""
                 Me.Close()
@@ -468,7 +466,7 @@ Public Class FrmAddOther
     Private Sub Categories()
         'Dim TblName As String = ""
         'Dim StUpdSqLiteOth As String = ""
-        Dim Rnt As String = ""
+        'Dim Rnt As String = ""
 
         Dim Std_2 As Boolean = False
         Dim jsonObjectnew As New JObject()
@@ -495,7 +493,7 @@ Public Class FrmAddOther
             'If StrMsg <> "" Then
             '    MsgBox(StrMsg)
             'End If
-            FrmSpEdit.ReportSellByDate(Rnt, FrmSpEdit.DoAction)
+            FrmSpEdit.ReportSellByDate() 'Rnt, FrmSpEdit.DoAction)
             If AID.Text <> "" Or FrmSpEdit.DoAction = "InOut" Then
                 txtOName.Text = ""
                 Me.Close()
@@ -524,8 +522,8 @@ Public Class FrmAddOther
             AllStoreLoad()
             txtName.Text = ""
             MsgBox(responseDictnew("message"))
-            Dim Rnt As String = "Select ROW_NUMBER() OVER(ORDER BY AID ASC) AS Row,Counter As gName,AID,rKey From TblCounter Where rKey = '" & RegKey & "'"
-            FrmSpEdit.ReportSellByDate(Rnt, FrmSpEdit.DoAction)
+            'Dim Rnt As String = "Select ROW_NUMBER() OVER(ORDER BY AID ASC) AS Row,Counter As gName,AID,rKey From TblCounter Where rKey = '" & RegKey & "'"
+            FrmSpEdit.ReportSellByDate() 'Rnt, FrmSpEdit.DoAction)
             If AID.Text <> "" Or FrmSpEdit.DoAction = "InOut" Then
                 txtOName.Text = ""
                 Me.Close()
@@ -534,14 +532,14 @@ Public Class FrmAddOther
     End Sub
     Private Sub UpdateStore()
         Dim Upd_AID As Integer = 0
-        Dim Rnt As String = ""
+        'Dim Rnt As String = ""
         'Dim TblName As String = ""
         Dim StName As String = txtName.Text.Replace(",", "")
         If AID.Text = "" Then
             'TblName = TblName & "IF NOT EXISTS (SELECT Top(1) Store FROM TblStore"
             'TblName = TblName & " WHERE Store = N'" & StName & "' AND rKey= '" & RegKey & "') BEGIN INSERT INTO TblStore (Store,rKey) values (N'" & StName & "','" & RegKey & "') End;"
 
-            Rnt = "Select ROW_NUMBER() OVER(ORDER BY AID ASC) AS Row,Store As gName,AID,rKey From TblStore Where rKey = '" & RegKey & "'"
+            'Rnt = "Select ROW_NUMBER() OVER(ORDER BY AID ASC) AS Row,Store As gName,AID,rKey From TblStore Where rKey = '" & RegKey & "'"
             '========================
             Dim jsonObjectnew As New JObject()
             jsonObjectnew("StName") = StName
@@ -551,7 +549,7 @@ Public Class FrmAddOther
             Dim responseDictnew As Dictionary(Of String, Object) = PostJsonToApi("Updated/InsertCategories", jsonToSendnew)
             If responseDictnew.ContainsKey("message") Then
                 If responseDictnew("std") = 0 Then
-                    FrmSpEdit.ReportSellByDate(Rnt, FrmSpEdit.DoAction)
+                    FrmSpEdit.ReportSellByDate() 'Rnt, FrmSpEdit.DoAction)
                     txtOName.Text = ""
                     AllStoreLoad()
                     Me.Close()
@@ -564,7 +562,7 @@ Public Class FrmAddOther
             'Upd_AID = GetString_to_ID("Select Top(1) AID From TblStore  Where  Store = N'" & StName & "' and rKey = '" & RegKey & "'")
             'ဒါကိုပြန်ထည့်ရန်
             Dim Std As String = ""
-            Rnt = "Select ROW_NUMBER() OVER(ORDER BY AID ASC) AS Row,Store As gName,AID,rKey From TblStore Where rKey = '" & RegKey & "'"
+            'Rnt = "Select ROW_NUMBER() OVER(ORDER BY AID ASC) AS Row,Store As gName,AID,rKey From TblStore Where rKey = '" & RegKey & "'"
             If txtOName.Text <> "" Then
                 Std = GetID_to_String_off("SELECT AID FROM TblStore  WHERE Store = '" & txtOName.Text & "' LIMIT 1")
             End If
@@ -595,7 +593,7 @@ Public Class FrmAddOther
                 If g_ = "" Then
                     Dim StrMsg As String = "ဆိုင် / ဆိုင်ခွဲများကို ပြင်ခြင်း / ဖျက်ခြင်းများ ပြုလုပ်လျှင် Account အလိုက် ခွင့်ပြု့ ဆိုင် / ဆိုင်ခွဲများ ပြန်လည် သတ်မှတ်ပေးရမည်။"
                     MsgBox("Update Store Complete!, " & StrMsg)
-                    FrmSpEdit.ReportSellByDate(Rnt, FrmSpEdit.DoAction)
+                    FrmSpEdit.ReportSellByDate() 'Rnt, FrmSpEdit.DoAction)
                     If AID.Text <> "" Or FrmSpEdit.DoAction = "InOut" Then
                         txtOName.Text = ""
                         AllStoreLoad()

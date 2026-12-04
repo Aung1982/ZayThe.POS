@@ -46,8 +46,8 @@ Public Class FrmServicesAdd
                 txtPrice.Text = "0"
                 cboUnit.Text = ""
                 txtOName.Text = ""
-                Dim Rnt As String = "Select ROW_NUMBER() OVER(ORDER BY AID ASC) AS Row,SName As gName,Price,UName,AID,rKey From TblServices Where rKey = '" & RegKey & "'"
-                FrmSpEdit.ReportSellByDate(Rnt, "Service")
+                'Dim Rnt As String = "Select ROW_NUMBER() OVER(ORDER BY AID ASC) AS Row,SName As gName,Price,UName,AID,rKey From TblServices Where rKey = '" & RegKey & "'"
+                FrmSpEdit.ReportSellByDate() 'Rnt, "Service")
                 If AID.Text <> "" Then
                     Me.Close()
                 End If
