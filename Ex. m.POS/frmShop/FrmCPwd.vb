@@ -190,7 +190,6 @@ Public Class FrmCPwd
             Me.Cursor = Cursors.Arrow
         End Try
     End Sub
-
     Private Sub txtQty_KeyDown(sender As Object, e As KeyEventArgs) Handles txtPwd.KeyDown
         Select Case e.KeyData
             Case Keys.Enter
@@ -204,6 +203,7 @@ Public Class FrmCPwd
                     MsgBox("Check your internet connection (or) incorrect user name and password!")
                     Exit Sub
                 End If
+                Dim str_AID As String = ""
                 '==================================================
                 Dim GuidString As String = GetLocalMachineId()
                 Dim jsonObjectnew As New JObject()
@@ -214,19 +214,19 @@ Public Class FrmCPwd
                 jsonObjectnew("CounterName") = Ctr_
                 Dim Sq As String = ""
                 Dim jsonToSendnew As String = jsonObjectnew.ToString()
-                Dim responseDictnew As Dictionary(Of String, Object) = PostJsonToApi("Shop/DoLoginUserStd", jsonToSendnew)
+                Dim responseDictnew As Dictionary(Of String, Object) = PostJsonToApi("Shop/DoLoginUserStdV2", jsonToSendnew)
                 If responseDictnew.ContainsKey("message") Then
                     'MsgBox(responseDictnew("message").ToString())
                     If responseDictnew("std") = 0 Then
-                        Sq = "INSERT INTO TblLog (Action,Date,DTime,Usr,rKey,Remark) values (N'Login Cashier','" & LoginDate & "','" & Now.TimeOfDay().ToString() & "',N'" &
-                            LoginUser & "','" & RegKey & "',N'" & Ctr_ & "');"
-                        If St_BackDateSale = 1 Then
-                            Sq = Sq & "Update TblStore Set StoreDate = '" + Today.Date + "',StartNum = '0' Where  rKey = '" + RegKey + "' and Store = N'" + St_ + "';"
-                        End If
+                        'Sq = "INSERT INTO TblLog (Action,Date,DTime,Usr,rKey,Remark) values (N'Login Cashier','" & LoginDate & "','" & Now.TimeOfDay().ToString() & "',N'" &
+                        '    LoginUser & "','" & RegKey & "',N'" & Ctr_ & "');"
+                        'If St_BackDateSale = 1 Then
+                        '    Sq = Sq & "Update TblStore Set StoreDate = '" + Today.Date + "',StartNum = '0' Where  rKey = '" + RegKey + "' and Store = N'" + St_ + "';"
+                        'End If
                         '===================
                         If Intr_Condi = True Then
-                            Dim str As String = responseDictnew("qry").ToString() ' ChkLoginCounter(Ctr_)
-                            If str = "" Then
+                            str_AID = responseDictnew("qry").ToString() ' ChkLoginCounter(Ctr_)
+                            If str_AID = "" Then
                                 Dim d2 As Integer = MessageBox.Show(Ctr_ & " သည် အခြား computer တွင်အသုံးပြုနေသည်၊ ဝင်မရပါ။ ကောင်တာအသစ် သွင်းမည် (Yes)!", "Warning", MessageBoxButtons.YesNo, MessageBoxIcon.Exclamation)
                                 If d2 = 6 Then
                                     FrmLGAddCounter.ShowDialog()
@@ -235,8 +235,8 @@ Public Class FrmCPwd
                                     Me.Close()
                                     Exit Sub
                                 End If
-                            Else
-                                Sq = Sq & str
+                                'Else
+                                '    Sq = Sq & str
                             End If
                         End If
                         '==================
@@ -249,9 +249,17 @@ Public Class FrmCPwd
                 Dim Log_Std As Boolean = True
                 If Intr_Condi = True Then
                     Dim jON As New JObject()
-                    jON("SqlQuy") = Sq
+                    jON("RegKey") = RegKey
+                    jON("LoginDate") = LoginDate.ToString
+                    jON("LoginUser") = LoginUser
+                    jON("Ctr_") = Ctr_
+                    jON("St_BackDateSale") = St_BackDateSale.ToString
+                    jON("St_") = St_
+                    jON("GuidString") = GuidString
+                    jON("AID") = str_AID
+                    jON("TodayDate") = Today.Date.ToString
                     Dim jsonSend As String = jON.ToString()
-                    Dim rspDict As Dictionary(Of String, Object) = PostJsonToApi("Shop/DoExecuteQuery", jsonSend)
+                    Dim rspDict As Dictionary(Of String, Object) = PostJsonToApi("Shop/DoStoreLogin", jsonSend)
                     If rspDict.ContainsKey("message") Then
                         If rspDict("std") = 0 Then
                             Log_Std = True
@@ -261,7 +269,6 @@ Public Class FrmCPwd
                     End If
                     'Log_Std = CreateTBL(Sq)
                 End If
-
                 If Log_Std = True Then
                     UC_Shop.lblStd.BackgroundImage = My.Resources.succcess
                     LoginStore = St_
@@ -269,7 +276,6 @@ Public Class FrmCPwd
                     LoginCounter = Ctr_
                     loginStd = True
                     If SqlCopyRun = False And Intr_Condi = True Then
-
                         StartStockSignals(LoginStore)
                         SqlCopyRun = True
                         Form1.chkDownTimer.Start()
@@ -284,6 +290,99 @@ Public Class FrmCPwd
                 Me.Close()
         End Select
     End Sub
+    'Private Sub txtQty_KeyDown(sender As Object, e As KeyEventArgs) Handles txtPwd.KeyDown
+    '    Select Case e.KeyData
+    '        Case Keys.Enter
+    '            If txtPwd.Text = "" Then
+    '                MsgBox("Password?")
+    '                Exit Sub
+    '            End If
+    '            Dim AID As Integer = 0
+    '            AID = loadPermission(Usr_, txtPwd.Text)
+    '            If AID = 0 Then
+    '                MsgBox("Check your internet connection (or) incorrect user name and password!")
+    '                Exit Sub
+    '            End If
+    '            '==================================================
+    '            Dim GuidString As String = GetLocalMachineId()
+    '            Dim jsonObjectnew As New JObject()
+    '            jsonObjectnew("RegKey") = RegKey
+    '            jsonObjectnew("UsrName") = Usr_
+    '            jsonObjectnew("Pwd") = txtPwd.Text
+    '            jsonObjectnew("GuidString") = GuidString
+    '            jsonObjectnew("CounterName") = Ctr_
+    '            Dim Sq As String = ""
+    '            Dim jsonToSendnew As String = jsonObjectnew.ToString()
+    '            Dim responseDictnew As Dictionary(Of String, Object) = PostJsonToApi("Shop/DoLoginUserStdV2", jsonToSendnew)
+    '            If responseDictnew.ContainsKey("message") Then
+    '                'MsgBox(responseDictnew("message").ToString())
+    '                If responseDictnew("std") = 0 Then
+    '                    Sq = "INSERT INTO TblLog (Action,Date,DTime,Usr,rKey,Remark) values (N'Login Cashier','" & LoginDate & "','" & Now.TimeOfDay().ToString() & "',N'" &
+    '                        LoginUser & "','" & RegKey & "',N'" & Ctr_ & "');"
+    '                    If St_BackDateSale = 1 Then
+    '                        Sq = Sq & "Update TblStore Set StoreDate = '" + Today.Date + "',StartNum = '0' Where  rKey = '" + RegKey + "' and Store = N'" + St_ + "';"
+    '                    End If
+    '                    '===================
+    '                    If Intr_Condi = True Then
+    '                        Dim str As String = responseDictnew("qry").ToString() ' ChkLoginCounter(Ctr_)
+    '                        If str = "" Then
+    '                            Dim d2 As Integer = MessageBox.Show(Ctr_ & " သည် အခြား computer တွင်အသုံးပြုနေသည်၊ ဝင်မရပါ။ ကောင်တာအသစ် သွင်းမည် (Yes)!", "Warning", MessageBoxButtons.YesNo, MessageBoxIcon.Exclamation)
+    '                            If d2 = 6 Then
+    '                                FrmLGAddCounter.ShowDialog()
+    '                                UC_Shop.Load_Counter()
+    '                                MsgBox("Counter အသစ်ထည့်ပြီးပါပြီး ပြန်ဝင်ပါ။")
+    '                                Me.Close()
+    '                                Exit Sub
+    '                            End If
+    '                        Else
+    '                            Sq = Sq & str
+    '                        End If
+    '                    End If
+    '                    '==================
+    '                Else
+    '                    MsgBox(responseDictnew("message").ToString())
+    '                    Exit Sub
+    '                End If
+    '            End If
+    '            '==================================================
+    '            Dim Log_Std As Boolean = True
+    '            If Intr_Condi = True Then
+    '                Dim jON As New JObject()
+    '                jON("SqlQuy") = Sq
+    '                Dim jsonSend As String = jON.ToString()
+    '                Dim rspDict As Dictionary(Of String, Object) = PostJsonToApi("Shop/DoExecuteQuery", jsonSend)
+    '                If rspDict.ContainsKey("message") Then
+    '                    If rspDict("std") = 0 Then
+    '                        Log_Std = True
+    '                    Else
+    '                        Log_Std = False
+    '                    End If
+    '                End If
+    '                'Log_Std = CreateTBL(Sq)
+    '            End If
+
+    '            If Log_Std = True Then
+    '                UC_Shop.lblStd.BackgroundImage = My.Resources.succcess
+    '                LoginStore = St_
+    '                LoginUser = Usr_
+    '                LoginCounter = Ctr_
+    '                loginStd = True
+    '                If SqlCopyRun = False And Intr_Condi = True Then
+
+    '                    StartStockSignals(LoginStore)
+    '                    SqlCopyRun = True
+    '                    Form1.chkDownTimer.Start()
+    '                ElseIf (SqlCopyRun = True) Then
+    '                    StartStockSignals(LoginStore)
+    '                    'DownForOthStore()
+    '                End If
+    '            Else
+    '                MsgBox("Login Fail")
+    '                loginStd = False
+    '            End If
+    '            Me.Close()
+    '    End Select
+    'End Sub
 
     'Public Sub DownForOthStore()
     '    Dim dwn_ As Boolean = True

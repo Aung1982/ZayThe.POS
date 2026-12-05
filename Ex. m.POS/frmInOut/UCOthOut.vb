@@ -766,6 +766,7 @@ Public Class UCOthOut
             End If
         End If
     End Sub
+
     'Private Sub btnCashOut_Click(sender As Object, e As EventArgs) Handles PictureBox2.Click
     '    Dim Rmk As String = txtORemark.Text.Trim
     '    Rmk = Rmk.Replace(vbCrLf, " ")

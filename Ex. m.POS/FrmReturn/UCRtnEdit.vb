@@ -1029,7 +1029,8 @@ Public Class UCRtnEdit
             MsgBox("ရောင်းဈေးပြင်လိုသည့် အမျိုးအစားကိုရွေးပါ")
             Exit Sub
         End If
-        Dim AID_ As Integer = GetString_to_ID("Select Top (1) AID From TblStock Where rKey = '" & RegKey & "' and Store = N'" & Stro & "' and Catg = N'" & CboSerch.Text & "'")
+        Dim AID_ As Integer = GetStockAID(Stro)
+        'GetString_to_ID("Select Top (1) AID From TblStock Where rKey = '" & RegKey & "' and Store = N'" & Stro & "' and Catg = N'" & CboSerch.Text & "'")
         If AID_ = 0 Then
             MsgBox("အမျိုးအစာ မှားနေပါသည်။")
             Exit Sub
@@ -1284,7 +1285,6 @@ Public Class UCRtnEdit
     'End Sub
 
     Private Sub btnDoStkAdj_Click(sender As Object, e As EventArgs) Handles btnDoStkAdj.Click
-
         Me.Cursor = Cursors.Hand
         If (St_StockAdj = 1) And (pr_EditStkAdj = 1) Then
             If (DgvEdit = True) Then
@@ -1388,7 +1388,7 @@ Public Class UCRtnEdit
             MsgBox("ရောင်းဈေးပြင်လိုသည့် အမျိုးအစားကိုရွေးပါ")
             Exit Sub
         End If
-        Dim AID_ As Integer = GetString_to_ID("Select Top (1) AID From TblStock Where rKey = '" & RegKey & "' and Store = N'" & Stro & "' and Catg = N'" & CboSerch.Text & "'")
+        Dim AID_ As Integer = GetStockAID(Stro)
         If AID_ = 0 Then
             MsgBox("အမျိုးအစာ မှားနေပါသည်။")
             Exit Sub
@@ -1410,4 +1410,23 @@ Public Class UCRtnEdit
             Me.Cursor = Cursors.Arrow
         End If
     End Sub
+
+    Private Function GetStockAID(ByVal Store As String) As Integer
+        Try
+            Dim rtn As Integer = 0
+            Dim jsonObjectnew As New JObject()
+            jsonObjectnew("RegKey") = RegKey
+            jsonObjectnew("Store") = Store
+            jsonObjectnew("Catg") = CboSerch.Text
+            Dim jsonToSendnew As String = jsonObjectnew.ToString()
+            Dim responseDictnew As Dictionary(Of String, Object) = PostJsonToApi("Setting/GetStockAID", jsonToSendnew)
+            If responseDictnew.ContainsKey("message") Then
+                rtn = ChangeNumber(responseDictnew("message").ToString())
+            End If
+            Return rtn
+
+        Catch ex As Exception
+            Return 0
+        End Try
+    End Function
 End Class

@@ -168,8 +168,8 @@ Public Class UC_P2
         '    da.Fill(ds, "A")
         'Else
         Dim da As SQLiteDataAdapter
-            da = New SQLiteDataAdapter("Select DISTINCT PkUName From TblStock Where PkUName != '' and PkUName IS NOT NULL", con_off)
-            da.Fill(ds, "A")
+        da = New SQLiteDataAdapter("Select DISTINCT PkUName From TblStock Where PkUName != '' and PkUName IS NOT NULL", con_off)
+        da.Fill(ds, "A")
         'End If
 
         Dim R As DataRow = ds.Tables("A").NewRow
@@ -2013,6 +2013,7 @@ Public Class UC_P2
                     End If
                 End With
             Next
+
             jsonObjectnew("SelectedCurrency") = SelectedCurrency
             jsonObjectnew("RegKey") = RegKey
             jsonObjectnew("LoginDate") = LoginDate.ToString("yyyy-MM-dd")

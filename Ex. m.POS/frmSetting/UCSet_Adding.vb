@@ -226,7 +226,7 @@ Public Class UCSet_Adding
             ChkStkAdj.Checked = False
         End If
 
-        Dim PrvStd As Integer = GetString_to_ID("Select Top(1) AID From TblStkAdj Where rKey = '" & RegKey & "'")
+        Dim PrvStd As Integer = GetStkAdjAID() ' GetString_to_ID("Select Top(1) AID From TblStkAdj Where rKey = '" & RegKey & "'")
         If PrvStd > 0 Then
             St_StockAdj = 1
             ChkStkAdj.Checked = True
@@ -235,7 +235,21 @@ Public Class UCSet_Adding
 
         onEnter = True
     End Sub
-
+    Private Function GetStkAdjAID() As Integer
+        Try
+            Dim rtn As Integer = 0
+            Dim jsonObjectnew As New JObject()
+            jsonObjectnew("RegKey") = RegKey
+            Dim jsonToSendnew As String = jsonObjectnew.ToString()
+            Dim responseDictnew As Dictionary(Of String, Object) = PostJsonToApi("Setting/GetStkAdjAID", jsonToSendnew)
+            If responseDictnew.ContainsKey("message") Then
+                rtn = ChangeNumber(responseDictnew("message").ToString())
+            End If
+            Return rtn
+        Catch ex As Exception
+            Return 0
+        End Try
+    End Function
     Private Sub UCSet_Adding_ControlRemoved(sender As Object, e As ControlEventArgs) Handles Me.ControlRemoved
         UpdData()
         'If SrvCloud = "c" Then SetAppSetting_Off()

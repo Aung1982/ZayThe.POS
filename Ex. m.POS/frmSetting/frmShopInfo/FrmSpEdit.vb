@@ -2,6 +2,7 @@
 Imports System.Data.SqlClient
 Imports System.Data.SQLite
 Imports Newtonsoft.Json.Linq
+Imports Spire.Xls.Core.Spreadsheet
 Public Class FrmSpEdit
     Public DoAction As String
 
@@ -106,6 +107,7 @@ Public Class FrmSpEdit
             Else
                 MsgBox("Error: " & api.Message & " (Code: " & api.ErrorCode & ")")
                 dt = Nothing
+                Exit Sub
             End If
 
             With DgvEdit
@@ -287,7 +289,7 @@ Public Class FrmSpEdit
         ds = New DataSet()
         Dim da As SQLiteDataAdapter
         da = New SQLiteDataAdapter("Select UName From TblUnit Where Std <> 'pk'", con_off)
-            da.Fill(ds, "A")
+        da.Fill(ds, "A")
 
         Dim R As DataRow = ds.Tables("A").NewRow
         R("UName") = ""
@@ -496,7 +498,8 @@ Public Class FrmSpEdit
                     'bank
                     If GTbl = "TblBankAcc" Then
                         Name_ = DgvEdit.CurrentRow.Cells(2).Value.ToString
-                        Dim Chk_AID As Integer = GetString_to_ID("Select Top(1) AID From TblBalance Where CashType = N'" & Name_ & "' and rKey = '" & RegKey & "'")
+                        Dim Chk_AID As Integer = GetStockAIDByStore("CashType", Name_, "TblBalance")
+                        ' GetString_to_ID("Select Top(1) AID From TblBalance Where CashType = N'" & Name_ & "' and rKey = '" & RegKey & "'")
                         If Chk_AID > 0 Then
                             MsgBox("Already Used, Can't Delete!")
                             Exit Sub
@@ -518,7 +521,7 @@ Public Class FrmSpEdit
                             MsgBox("လက်ရှိအသုံးပြုနေသော ဆိုင်/ဆိုင်ခွဲ ဖြစ်သည် ဖျက်မရပါ။")
                             Exit Sub
                         End If
-                        Dim Chk_AID As Integer = GetString_to_ID("Select Top(1) AID From TblStock Where Store = N'" & Name_ & "' and rKey = '" & RegKey & "'")
+                        Dim Chk_AID As Integer = GetStockAIDByStore("Store", Name_, "TblStock") ' = GetString_to_ID("Select Top(1) AID From TblStock Where Store = N'" & Name_ & "' and rKey = '" & RegKey & "'")
                         If Chk_AID > 0 Then
                             MsgBox("Already Used, Can't Delete!")
                             Exit Sub
@@ -531,7 +534,7 @@ Public Class FrmSpEdit
                     End If
                     'Check For Catg
                     If GTbl = "TblCatg" Then
-                        Dim Chk_AID As Integer = GetString_to_ID("Select Top(1) AID From TblStock Where Catg = N'" & Name_ & "' and rKey = '" & RegKey & "'")
+                        Dim Chk_AID As Integer = GetStockAIDByStore("Catg", Name_, "TblStock") ' GetString_to_ID("Select Top(1) AID From TblStock Where Catg = N'" & Name_ & "' and rKey = '" & RegKey & "'")
                         If Chk_AID > 0 Then
                             MsgBox("Already Used, Can't Delete!")
                             Exit Sub
@@ -553,7 +556,7 @@ Public Class FrmSpEdit
                     jsonObjectnew("RegAcNo") = RegAcNo
                     jsonObjectnew("DoAction") = DoAction
                     jsonObjectnew("AID_SqLite") = AID_SqLite
-                    Dim jsonToSendnew As String = jsonObjectnew.ToString() '"Shop/DoExecuteQuery"
+                    Dim jsonToSendnew As String = jsonObjectnew.ToString()
                     Dim responseDictnew As Dictionary(Of String, Object) = PostJsonToApi("Setting/DoDeleteShopOtherTable", jsonToSendnew)
                     If responseDictnew.ContainsKey("message") Then
                         If responseDictnew("std") = 0 Then
@@ -576,7 +579,25 @@ Public Class FrmSpEdit
 
         End Try
     End Sub
+    Private Function GetStockAIDByStore(ByVal ClmName As String, ByVal ClmValue As String, ByVal TblName As String) As Integer
+        Try
+            Dim rtn As Integer = 0
+            Dim jsonObjectnew As New JObject()
+            jsonObjectnew("RegKey") = RegKey
+            jsonObjectnew("ClmName") = ClmName
+            jsonObjectnew("ClmValue") = ClmValue
+            jsonObjectnew("TblName") = TblName
+            Dim jsonToSendnew As String = jsonObjectnew.ToString()
+            Dim responseDictnew As Dictionary(Of String, Object) = PostJsonToApi("Setting/GetStockAIDByStore", jsonToSendnew)
+            If responseDictnew.ContainsKey("message") Then
+                rtn = ChangeNumber(responseDictnew("message").ToString())
+            End If
+            Return rtn
 
+        Catch ex As Exception
+            Return 0
+        End Try
+    End Function
     'Private Sub Dele()
     '    MenuStrip1.Hide()
     '    Try

@@ -11,7 +11,6 @@ Module ConnModules
     Public Color1 As Color = Color.FromArgb(102, 102, 102) 'Color.White
     Public Color2 As Color = Color.FromArgb(102, 102, 102) '(191, 219, 255)
 
-
     Public Function Readfile(ByVal v1 As String) As String
         Dim fileLoc As String = Application.StartupPath & "\" & v1
         Dim fs As FileStream = Nothing
@@ -297,22 +296,22 @@ Module ConnModules
         End If
     End Sub
 
-    Public Function GetString_to_ID(ByVal v1 As String) As Integer
-        Try
-            Dim rtn As Integer = 0
-            Dim jsonObjectnew As New JObject()
-            jsonObjectnew("query") = v1
-            Dim jsonToSendnew As String = jsonObjectnew.ToString()
-            Dim responseDictnew As Dictionary(Of String, Object) = PostJsonToApi("Setting/GetIDToString", jsonToSendnew)
-            If responseDictnew.ContainsKey("message") Then
-                rtn = ChangeNumber(responseDictnew("message").ToString())
-            End If
-            Return rtn
+    'Public Function GetString_to_ID(ByVal v1 As String) As Integer
+    '    Try
+    '        Dim rtn As Integer = 0
+    '        Dim jsonObjectnew As New JObject()
+    '        jsonObjectnew("query") = v1
+    '        Dim jsonToSendnew As String = jsonObjectnew.ToString()
+    '        Dim responseDictnew As Dictionary(Of String, Object) = PostJsonToApi("Setting/GetIDToString", jsonToSendnew)
+    '        If responseDictnew.ContainsKey("message") Then
+    '            rtn = ChangeNumber(responseDictnew("message").ToString())
+    '        End If
+    '        Return rtn
 
-        Catch ex As Exception
-            Return 0
-        End Try
-    End Function
+    '    Catch ex As Exception
+    '        Return 0
+    '    End Try
+    'End Function
 
     Public Function GetLocalMachineId() As String 'Guid
         Try

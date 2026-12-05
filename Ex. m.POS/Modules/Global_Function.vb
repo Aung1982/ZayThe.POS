@@ -198,19 +198,19 @@ Module Global_Function
         n_Str = Regex.Replace(n_Str, A5, "")
         Return n_Str
     End Function
-    Public Function SqLiteUpdateStock(ByVal qry As String, ByVal tbl As String) As String 'TblStockUpd
-        Dim Rtn As String = ""
-        If qry <> "" Then 'SrvCloud = "c" And
-            Dim Sv_StUpdSqLiteOth As String = qry.Replace("'", "£")
-            For t As Integer = 0 To Oth_AccountNo.Length - 1
-                If Oth_AccountNo(t) <> "" And Oth_AccountNo(t) <> RegAcNo Then
-                    Rtn = Rtn & "Insert Into " & tbl & " (Qry,AcNo,rKey) values (N'" & Sv_StUpdSqLiteOth & "',N'"
-                    Rtn = Rtn & Oth_AccountNo(t) & "','" & RegKey & "');"
-                End If
-            Next
-        End If
-        Return Rtn
-    End Function
+    'Public Function SqLiteUpdateStock(ByVal qry As String, ByVal tbl As String) As String 'TblStockUpd
+    '    Dim Rtn As String = ""
+    '    If qry <> "" Then 'SrvCloud = "c" And
+    '        Dim Sv_StUpdSqLiteOth As String = qry.Replace("'", "£")
+    '        For t As Integer = 0 To Oth_AccountNo.Length - 1
+    '            If Oth_AccountNo(t) <> "" And Oth_AccountNo(t) <> RegAcNo Then
+    '                Rtn = Rtn & "Insert Into " & tbl & " (Qry,AcNo,rKey) values (N'" & Sv_StUpdSqLiteOth & "',N'"
+    '                Rtn = Rtn & Oth_AccountNo(t) & "','" & RegKey & "');"
+    '            End If
+    '        Next
+    '    End If
+    '    Return Rtn
+    'End Function
 
     Public Function ChkLoginAdmin(ByVal std As String) As Boolean
         Try
@@ -953,8 +953,8 @@ Module Global_Function
         End Try
     End Function
 
-    Public Function ChkLoginCounter(ByVal ctrName As String) As String
-        Dim GuidString As String = GetLocalMachineId()
+    Public Function ChkLoginCounter(ByVal ctrName As String, ByVal m_ As String) As String
+
         Dim jsonObject As New JObject()
         jsonObject("RegKey") = RegKey
         jsonObject("ctrName") = ctrName
@@ -968,15 +968,10 @@ Module Global_Function
             dt = Nothing
         End If
 
-        'Dim sq As String = "Select Top(1) AID,Counter,Mac,ISNULL(LogInStd,0) As LogInStd From TblCounter Where Counter = N'" & ctrName & "' and rKey = '" & RegKey & "'"
-        'Dim ds As New DataSet
-        'Dim da As SqlDataAdapter
-        'da = New SqlDataAdapter(sq, conn)
-        'da.Fill(ds, "E")
         If dt.Rows.Count > 0 Then
-            Dim upd As String = "Update TblCounter Set LogInStd ='1',Mac = N'" & GuidString & "' Where AID = '" & dt.Rows(0).Item("AID") & "' and rKey = '" & RegKey & "';"
+            Dim upd As String = dt.Rows(0).Item("AID") ' "Update TblCounter Set LogInStd ='1',Mac = N'" & GuidString & "' Where AID = '" & dt.Rows(0).Item("AID") & "' and rKey = '" & RegKey & "';"
             If dt.Rows(0).Item("LogInStd") = 1 Then
-                If dt.Rows(0).Item("Mac") <> GuidString Then
+                If dt.Rows(0).Item("Mac") <> m_ Then
                     Return ""
                 Else
                     Return upd
@@ -990,10 +985,5 @@ Module Global_Function
         End If
     End Function
 
-    'Public Function InOut_Qry(ByVal InAmt As Double, ByVal OutAmt As Double, ByVal Abt As String, ByVal Rmk As String, ByVal CaBk As String, ByVal VrNo As String, ByVal tm As String) As String 'ByVal Dt As String, 
-    '    Dim M_ As String = "INSERT INTO TblCounterInOut (IDate,CtrName,CasName,Store,InAmt,OutAmt,Abt,Remark,LoginTime,LogoutTime,CashType,VrNo,SOpStd,OpAmt,ExtAmt,rKey,Ctr_Section_AID,sTime) values ('"
-    '    M_ = M_ & LoginDate & "',N'" & LoginCounter & "',N'" & LoginUser & "',N'" & LoginStore & "','" & InAmt & "','" & OutAmt & "',N'" & Abt & "',N'" & Rmk & "','','',N'" & CaBk & "',N'" & VrNo
-    '    M_ = M_ & "','1','0','0','" & RegKey & "','" & Ctr_Section_AID & "','" & tm & "');"
-    '    Return M_
-    'End Function
+
 End Module

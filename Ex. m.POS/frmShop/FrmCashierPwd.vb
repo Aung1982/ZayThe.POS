@@ -33,54 +33,7 @@ Public Class FrmCashierPwd
         Login()
     End Sub
     Private _stockSignals As StockSignalClient
-    'Private Sub StartStockSignals(ByVal st As String)
-    '    Try
-    '        If _stockSignals IsNot Nothing Then Return
-    '        Me.Cursor = Cursors.WaitCursor
-    '        Dim activeStore As String = st
-    '        'Dim sqliteConnStr As String = SqLiteconnString
-    '        _stockSignals = New StockSignalClient(HttpPrefix, PublicSessionKey,
-    '        CStr(RegAcNo),
-    '        Sub()
-    '            ' Stock Sync - ယခင်အတိုင်း
-    '            Dim failedTable As String = FillCopy_SqLite_Stock("TblStock", activeStore)
-    '            If Not String.IsNullOrEmpty(failedTable) Then
-    '                Throw New InvalidOperationException("Stock sync failed: " & failedTable)
-    '            End If
-    '        End Sub,
-    '                  Sub(title As String, message As String)
-    '                      Select Case title
-    '                          Case "StoreRename"
-    '                              Dim cmd As Newtonsoft.Json.Linq.JObject = Newtonsoft.Json.Linq.JObject.Parse(message)
-    '                              SyncLock storeLock
-    '                                  StoreRenameCommands.Apply(SqLiteconnString, RegKey, cmd)
-    '                                  Dim oldStore As String = CStr(cmd("where")("Store"))
-    '                                  If String.Equals(activeStore, oldStore, StringComparison.Ordinal) Then
-    '                                      activeStore = CStr(cmd("data")("Store"))
-    '                                  End If
-    '                              End SyncLock
 
-    '                              ' အခြား title တွေအတွက် Case တွေ ဒီမှာ ဆက်ထည့်ပါ။
-    '                      End Select
-    '                  End Sub)
-    '        'Sub(query As String)
-    '        '    ' SQLite Raw Query Execute
-    '        '    If query <> "" Then
-    '        '        'ဒီနေရာမှာ json data ရောက်လာမယ်
-    '        '        'Using con As New SQLiteConnection(SqLiteconnString)
-    '        '        '    con.Open()
-    '        '        '    Using cmd As New SQLiteCommand(query, con)
-    '        '        '        cmd.ExecuteNonQuery()
-    '        '        '    End Using
-    '        '        'End Using
-    '        '    End If
-    '        'End Sub)
-    '    Catch ex As Exception
-    '        MsgBox(ex.Message)
-    '    Finally
-    '        Me.Cursor = Cursors.Arrow
-    '    End Try
-    'End Sub
     Private Sub StartStockSignals(ByVal st As String)
         Try
             If _stockSignals IsNot Nothing Then Return
@@ -122,10 +75,12 @@ Public Class FrmCashierPwd
             MsgBox("Check your internet connection (or) incorrect user name and password!")
             Exit Sub
         End If
-        Dim Sq As String = "Update TblStore Set StoreStd = 1,StoreDate = '" & txtDate.Text & "',StartVrNo = N'" & txtPrDefine.Text & "',StartNum = 0 where rKey = '" & RegKey & "' and Store = N'" & St_ & "';"
+        Dim str_AID As String = ""
+        Dim GuidString As String = GetLocalMachineId()
+        'Dim Sq As String = "Update TblStore Set StoreStd = 1,StoreDate = '" & txtDate.Text & "',StartVrNo = N'" & txtPrDefine.Text & "',StartNum = 0 where rKey = '" & RegKey & "' and Store = N'" & St_ & "';"
         If Intr_Condi = True Then
-            Dim str As String = ChkLoginCounter(Ctr_)
-            If str = "" Then
+            str_AID = ChkLoginCounter(Ctr_, GuidString)
+            If str_AID = "" Then
                 Dim d2 As Integer = MessageBox.Show(Ctr_ & " သည် အခြား computer တွင်အသုံးပြုနေသည်၊ ဝင်မရပါ။ ကောင်တာအသစ် သွင်းမည် (Yes)!", "Warning", MessageBoxButtons.YesNo, MessageBoxIcon.Exclamation)
                 If d2 = 6 Then
                     FrmLGAddCounter.ShowDialog()
@@ -134,20 +89,29 @@ Public Class FrmCashierPwd
                     Me.Close()
                     Exit Sub
                 End If
-            Else
-                Sq = Sq & str
+
             End If
         End If
 
-        Sq = Sq & "INSERT INTO TblLog (Action,Date,DTime,Usr,rKey,Remark) values (N'Login Cashier and Shop Opening','" & txtDate.Text & "','" & Now.TimeOfDay().ToString() &
-            "',N'" & LoginUser & "','" & RegKey & "',N'" & Ctr_ & ", Store: " & St_ & "');"
-        Dim Sq_off As String = "Update TblStore Set StoreStd = 1,StoreDate = '" & txtDate.Text & "',StartVrNo = '" & txtPrDefine.Text & "',StartNum = 0 where  Store = '" & St_ & "';"
+        'Sq = Sq & "INSERT INTO TblLog (Action,Date,DTime,Usr,rKey,Remark) values (N'Login Cashier and Shop Opening','" & txtDate.Text & "','" & Now.TimeOfDay().ToString() &
+        '    "',N'" & LoginUser & "','" & RegKey & "',N'" & Ctr_ & ", Store: " & St_ & "');"
+
+        Dim Sq_off As String = "Update TblStore Set StoreStd = 1,StoreDate = '" & txtDate.Text & "',StartVrNo = '" &
+            txtPrDefine.Text & "',StartNum = 0 where  Store = '" & St_ & "';"
         Dim Std As Boolean
         If Intr_Condi = True Then 'Or SrvCloud = "f" Then
             Dim jsonObjectnew As New JObject()
-            jsonObjectnew("SqlQuy") = Sq
+
+            jsonObjectnew("RegKey") = RegKey
+            jsonObjectnew("LoginUser") = LoginUser
+            jsonObjectnew("Ctr_") = Ctr_
+            jsonObjectnew("St_") = St_
+            jsonObjectnew("txtDate") = txtDate.Text
+            jsonObjectnew("txtPrDefine") = txtPrDefine.Text
+            jsonObjectnew("GuidString") = GuidString
+            jsonObjectnew("AID") = str_AID
             Dim jsonToSendnew As String = jsonObjectnew.ToString()
-            Dim responseDictnew As Dictionary(Of String, Object) = PostJsonToApi("Shop/DoExecuteQuery", jsonToSendnew)
+            Dim responseDictnew As Dictionary(Of String, Object) = PostJsonToApi("Shop/DoStoreLoginFromShopOpen", jsonToSendnew)
             If responseDictnew.ContainsKey("message") Then
                 If responseDictnew("std") = 0 Then
                     Std = True
@@ -167,7 +131,6 @@ Public Class FrmCashierPwd
             LoginStVrNo = txtPrDefine.Text
             If SqlCopyRun = False And Intr_Condi = True Then
                 StartStockSignals(LoginStore)
-
                 SqlCopyRun = True
             ElseIf (SqlCopyRun = True) Then
                 StartStockSignals(LoginStore)
