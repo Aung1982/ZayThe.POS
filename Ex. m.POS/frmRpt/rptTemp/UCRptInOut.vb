@@ -69,45 +69,49 @@ Public Class UCRptInOut
         End If
         Me.Cursor = Cursors.WaitCursor
         UCRptOut.Do_Dgv = "Out"
-        Dim Sq As String = " Where rKey = '" & RegKey & "'"
-        If cboStore.Text <> "" Then
-            Sq = Sq & " and Store = N'" & cboStore.Text & "'"
-        End If
+        'Dim Sq As String = " Where rKey = '" & RegKey & "'"
+        'If cboStore.Text <> "" Then
+        '    Sq = Sq & " and Store = N'" & cboStore.Text & "'"
+        'End If
         If DoSle = "In" Then
-            Sq = Sq & " and (InAmt > 0)"
+            'Sq = Sq & " and (InAmt > 0)"
         Else
             DoSle = "Out"
-            Sq = Sq & " and (OutAmt > 0 or OutAmtC > 0)"
+            'Sq = Sq & " and (OutAmt > 0 or OutAmtC > 0)"
             UCRptOut.Do_Dgv = "Out"
         End If
-        If cboAbt.Text <> "" Then
-            Sq = Sq & " and Abt = N'" & cboAbt.Text & "'"
-        End If
-        ReportSellByDate(Sq, " and S.IDate BETWEEN '" & txtSDate.Text & "' AND '" & txtEDate.Text & "'")
+        'If cboAbt.Text <> "" Then
+        '    Sq = Sq & " and Abt = N'" & cboAbt.Text & "'"
+        'End If
+        ReportSellByDate() 'Sq, " and S.IDate BETWEEN '" & txtSDate.Text & "' AND '" & txtEDate.Text & "'")
         Me.Cursor = Cursors.Arrow
     End Sub
-    Public Sub ReportSellByDate(ByVal v1 As String, ByVal dt_ As String)
-        Try
-            'Dim dt As DataTable
-            'If SrvCloud = "f" Then
-            '    Dim Sq_ As String = "Select ROW_NUMBER() OVER(ORDER BY S.AID ASC) AS Row,IDate,Abt,(OutAmt - DisAmt) As OAmt,(OutAmtC - DisAmtC) As OAmtC,"
-            '    Sq_ = Sq_ + "(InAmt - DisAmt) As IAmt,Remark,Store from TblBalance As S " + v1 + dt_ + " and Edit_Std = '0' and SAID = '0' and CAID = '0' Order By IDate"
-            '    Dim da As SqlDataAdapter
-            '    Dim ds As New DataSet
-            '    da = New SqlDataAdapter(Sq_, conn)
-            '    da.Fill(ds, "E")
-            '    dt = ds.Tables("E")
-            'Else
-            'Dim dtf As String = dt_.Replace("/", "^")
-            'Dim S_ As String = v1.Replace("/", "^")
-            'S_ = S_.Replace("+", "§")
-            'Dim url_ As String = "http://" & SrvIPAddress & ":8090/api/RptData/RptInOut/" & wSrvAddress & "/" & wSrvPassword & "/" & wDbName & "/" & dtf & "/" & S_
-            'dt = Api_DtTable(url_)
 
+    'Dim dt As DataTable
+    'If SrvCloud = "f" Then
+    '    Dim Sq_ As String = "Select ROW_NUMBER() OVER(ORDER BY S.AID ASC) AS Row,IDate,Abt,(OutAmt - DisAmt) As OAmt,(OutAmtC - DisAmtC) As OAmtC,"
+    '    Sq_ = Sq_ + "(InAmt - DisAmt) As IAmt,Remark,Store from TblBalance As S " + v1 + dt_ + " and Edit_Std = '0' and SAID = '0' and CAID = '0' Order By IDate"
+    '    Dim da As SqlDataAdapter
+    '    Dim ds As New DataSet
+    '    da = New SqlDataAdapter(Sq_, conn)
+    '    da.Fill(ds, "E")
+    '    dt = ds.Tables("E")
+    'Else
+    'Dim dtf As String = dt_.Replace("/", "^")
+    'Dim S_ As String = v1.Replace("/", "^")
+    'S_ = S_.Replace("+", "§")
+    'Dim url_ As String = "http://" & SrvIPAddress & ":8090/api/RptData/RptInOut/" & wSrvAddress & "/" & wSrvPassword & "/" & wDbName & "/" & dtf & "/" & S_
+    'dt = Api_DtTable(url_)
+    Public Sub ReportSellByDate() 'ByVal v1 As String, ByVal dt_ As String)
+        Try
             Dim dt As DataTable
             Dim jsonObject As New JObject()
-            jsonObject("v1") = v1
-            jsonObject("dt") = dt_
+            jsonObject("RegKey") = RegKey
+            jsonObject("cboStore") = cboStore.Text
+            jsonObject("DoSle") = DoSle
+            jsonObject("cboAbt") = cboAbt.Text
+            jsonObject("txtSDate") = txtSDate.Text
+            jsonObject("txtEDate") = txtEDate.Text
             Dim jsonToSend As String = jsonObject.ToString()
             Dim api As ApiResult = PostJsonToApi_2("Updated/RptInOut", jsonToSend)
             If api.Success Then

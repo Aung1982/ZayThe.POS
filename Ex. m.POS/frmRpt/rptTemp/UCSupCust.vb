@@ -18,8 +18,7 @@ Public Class UCSupCust
         U = Me
     End Sub
     Public Sub LoadIni()
-        'BtnNew.Visible = False
-        'New Vr
+
         cboType.SelectedIndex = 0
         PnlSupCust.Visible = False
         pnlAllSC.Visible = False
@@ -129,12 +128,7 @@ Public Class UCSupCust
         Dgv_Sup2.Width = 275
         Dgv_Sup2.Height = 478
 
-        'MenuStrip1.Items.Clear()
-        'MenuStrip1.Items.Add("Profile ပြင်ရန်", Nothing, New EventHandler(AddressOf Edit_Profile))
-        'MenuStrip1.Items.Add("Profile ဖျက်ရန်", Nothing, New EventHandler(AddressOf Del_Profile))
-        'MenuStrip1.Hide()
 
-        'AddHandler DGV_AllList.MouseClick, AddressOf Dgv_MouseClick
         lblPayC.Text = Std_Currency
         lblYaC.Text = Std_Currency
         ' cboAllName.Visible = False
@@ -219,13 +213,13 @@ Public Class UCSupCust
                     Me.Cursor = Cursors.Arrow
                     Exit Sub
                 End If
-
-                Dim Sq As String = " Where rKey = '" & RegKey & "'" & Stq
-                Dim Dt_ As String = "none"
-                If chkAll.Checked = False Then
-                    Dt_ = " and S.IDate BETWEEN '" & txtSDate.Text & "' AND '" & txtEDate.Text & "'"
-                End If
-                ReportCust(Sq, txtSCName.Text, Dt_)
+                '  If cboStore.Text <> "" Then Stq = " and Store = N'" & cboStore.Text & "'"
+                'Dim Sq As String = " Where rKey = '" & RegKey & "'" & Stq
+                'Dim Dt_ As String = "none"
+                'If chkAll.Checked = False Then
+                '    Dt_ = " and S.IDate BETWEEN '" & txtSDate.Text & "' AND '" & txtEDate.Text & "'"
+                'End If
+                ReportCust(txtSCName.Text)'Sq, txtSCName.Text, Dt_)
 
             Case "Supplier"
                 If pb_CS_S = 0 Then
@@ -239,15 +233,17 @@ Public Class UCSupCust
                     Me.Cursor = Cursors.Arrow
                     Exit Sub
                 End If
-                Dim Sq As String = " Where rKey = '" & RegKey & "'" & Stq
-                Dim Dt_ As String = "none"
-                If chkAll.Checked = False Then
-                    Dt_ = " and S.IDate BETWEEN '" & txtSDate.Text & "' AND '" & txtEDate.Text & "'"
-                End If
-                ReportSupplier(Sq, txtSCName.Text, Dt_)
+                'Dim Sq As String = " Where rKey = '" & RegKey & "'" & Stq
+                'Dim Dt_ As String = "none"
+                'If chkAll.Checked = False Then
+                '    Dt_ = " and S.IDate BETWEEN '" & txtSDate.Text & "' AND '" & txtEDate.Text & "'"
+                'End If
+
+                ReportSupplier(txtSCName.Text) 'Sq, txtSCName.Text, Dt_)
         End Select
         Me.Cursor = Cursors.Arrow
     End Sub
+
     'Public Sub LoadDgvAllSup(ByVal v1 As String, ByVal str As String)
     '    Try
     '        Dim dt As DataTable
@@ -346,7 +342,6 @@ Public Class UCSupCust
 
     Public Sub LoadDgvAllSup(ByVal v1 As String, ByVal str As String)
         Try
-
             Dim jsonObject As New JObject()
             jsonObject("RegKey") = RegKey
             jsonObject("cboStore") = cboStore.Text
@@ -429,26 +424,31 @@ Public Class UCSupCust
         End Try
     End Sub
 
-    Public Sub ReportCust(ByVal qry As String, ByVal SName As String, ByVal dt_f As String)
+
+    'Dim dt As DataTable
+    'Dim v_ As String = qry.Replace("/", "^")
+    'Dim dtf As String = dt_f.Replace("/", "^")
+    'Dim S_ As String = SName.Replace("/", "^")
+    'v_ = v_.Replace("+", "§")
+    'S_ = S_.Replace("+", "§")
+    'Dim url_ As String = "http://" & SrvIPAddress & ":8090/api/RptData/RptByCust/" & wSrvAddress & "/" & wSrvPassword & "/" & wDbName & "/" & RegKey & "/" & S_ & "/" & dtf & "/" & v_
+    'dt = Api_DtTable(url_)
+    'String RegKey = Data.GetProperty("RegKey").GetString();
+    'String SName = Data.GetProperty("SName").GetString();
+    'String dt = Data.GetProperty("dt").GetString();
+    'String qy = Data.GetProperty("qy").GetString();
+
+    Public Sub ReportCust(ByVal SName As String) 'ByVal qry As String, ByVal SName As String, ByVal dt_f As String)
         Try
             CustGetAmt(SName)
-            'Dim dt As DataTable
-            'Dim v_ As String = qry.Replace("/", "^")
-            'Dim dtf As String = dt_f.Replace("/", "^")
-            'Dim S_ As String = SName.Replace("/", "^")
-            'v_ = v_.Replace("+", "§")
-            'S_ = S_.Replace("+", "§")
-            'Dim url_ As String = "http://" & SrvIPAddress & ":8090/api/RptData/RptByCust/" & wSrvAddress & "/" & wSrvPassword & "/" & wDbName & "/" & RegKey & "/" & S_ & "/" & dtf & "/" & v_
-            'dt = Api_DtTable(url_)
-            'String RegKey = Data.GetProperty("RegKey").GetString();
-            'String SName = Data.GetProperty("SName").GetString();
-            'String dt = Data.GetProperty("dt").GetString();
-            'String qy = Data.GetProperty("qy").GetString();
             Dim jsonObject As New JObject()
             jsonObject("RegKey") = RegKey
             jsonObject("SName") = SName
-            jsonObject("dt") = dt_f
-            jsonObject("qy") = qry
+            jsonObject("Store") = cboStore.Text
+            jsonObject("txtSDate") = txtSDate.Text
+            jsonObject("txtEDate") = txtEDate.Text
+            jsonObject("chkAll") = chkAll.Checked
+
             Dim dt As DataTable
             Dim jsonToSend As String = jsonObject.ToString()
             Me.Cursor = Cursors.WaitCursor
@@ -505,26 +505,21 @@ Public Class UCSupCust
                     If .RowCount > 0 Then .Rows(.RowCount - 1).DefaultCellStyle.Font = Ft11b
                 End If
             End With
-            ReportSub(qry, SName, dt_f)
+            ReportSub(SName) 'qry, SName, dt_f)
         Catch ex As Exception
             MsgBox("Error: " & ex.Message)
         End Try
     End Sub
-    Public Sub ReportSub(ByVal qry As String, ByVal SName_ As String, ByVal dt_ As String)
+    Public Sub ReportSub(ByVal SName_ As String) 'ByVal qry As String, ByVal SName_ As String, ByVal dt_ As String)
         Try
-            'Dim dt As DataTable
-            'Dim v_ As String = qry.Replace("/", "^")
-            'Dim dtf As String = dt_.Replace("/", "^")
-            'Dim S_ As String = SName_.Replace("/", "^")
-            'v_ = v_.Replace("+", "§")
-            'S_ = S_.Replace("+", "§")
-            'Dim url_ As String = "http://" & SrvIPAddress & ":8090/api/RptData/RptByCustSub/" & wSrvAddress & "/" & wSrvPassword & "/" & wDbName & "/" & RegKey & "/" & v_ & "/" & S_ & "/" & dtf
-            'dt = Api_DtTable(url_)
             Dim jsonObject As New JObject()
             jsonObject("RegKey") = RegKey
-            jsonObject("qy") = qry
             jsonObject("SName") = SName_
-            jsonObject("dt") = dt_
+            jsonObject("Store") = cboStore.Text
+            jsonObject("txtSDate") = txtSDate.Text
+            jsonObject("txtEDate") = txtEDate.Text
+            jsonObject("chkAll") = chkAll.Checked
+
             Dim dt As DataTable
             Dim jsonToSend As String = jsonObject.ToString()
             Me.Cursor = Cursors.WaitCursor
@@ -569,20 +564,32 @@ Public Class UCSupCust
             MsgBox("Error: " & ex.Message)
         End Try
     End Sub
-    Private Sub CustGetAmt(ByVal S_Name As String)
-        'Dim Stq As String = " +  ISNULL(S.OAmt,0)"
-        'If cboStore.Text <> "" Then
-        '    Stq = ""
-        'End If
-        'Dim da As SqlDataAdapter
-        'Dim ds As New DataSet
-        'Dim Q1 As String = "((ISNULL((Select  Sum((D.Price - D.Discount) * D.Qty) As Amt from TblSale As D" &
-        '    " where D.CID = S.AID  and rKey = '" & RegKey & "' Group By D.CID),0)" & Stq & ")  - ISNULL((Select Sum((InAmt  + DisAmt) - OutAmt)" &
-        '    " from TblBalance As D1 where D1.CAID = S.AID  and rKey = '" & RegKey & "' Group By D1.CAID),0)) As Amt"
-        'Dim Qry As String = "Select Top(1) AID,CName,PhNo,Address," & Q1 & " from TblCProfile As S Where rKey = '" & RegKey & "' and CName = N'" & S_Name & "'"
-        'da = New SqlDataAdapter(Qry, conn)
-        'da.Fill(ds, "E")
 
+    'Dim dt As DataTable
+    'Dim v_ As String = qry.Replace("/", "^")
+    'Dim dtf As String = dt_.Replace("/", "^")
+    'Dim S_ As String = SName_.Replace("/", "^")
+    'v_ = v_.Replace("+", "§")
+    'S_ = S_.Replace("+", "§")
+    'Dim url_ As String = "http://" & SrvIPAddress & ":8090/api/RptData/RptByCustSub/" & wSrvAddress & "/" & wSrvPassword & "/" & wDbName & "/" & RegKey & "/" & v_ & "/" & S_ & "/" & dtf
+    'dt = Api_DtTable(url_)
+
+
+
+    'Dim Stq As String = " +  ISNULL(S.OAmt,0)"
+    'If cboStore.Text <> "" Then
+    '    Stq = ""
+    'End If
+    'Dim da As SqlDataAdapter
+    'Dim ds As New DataSet
+    'Dim Q1 As String = "((ISNULL((Select  Sum((D.Price - D.Discount) * D.Qty) As Amt from TblSale As D" &
+    '    " where D.CID = S.AID  and rKey = '" & RegKey & "' Group By D.CID),0)" & Stq & ")  - ISNULL((Select Sum((InAmt  + DisAmt) - OutAmt)" &
+    '    " from TblBalance As D1 where D1.CAID = S.AID  and rKey = '" & RegKey & "' Group By D1.CAID),0)) As Amt"
+    'Dim Qry As String = "Select Top(1) AID,CName,PhNo,Address," & Q1 & " from TblCProfile As S Where rKey = '" & RegKey & "' and CName = N'" & S_Name & "'"
+    'da = New SqlDataAdapter(Qry, conn)
+    'da.Fill(ds, "E")
+
+    Private Sub CustGetAmt(ByVal S_Name As String)
         Dim jsonObject As New JObject()
         jsonObject("RegKey") = RegKey
         jsonObject("S_Name") = S_Name
@@ -665,7 +672,6 @@ Public Class UCSupCust
                 btnAll.Visible = False
                 'BtnNew.Visible = False
             Else
-                'BtnNew.Visible = True
                 ByOneVisible(False)
                 '   cboAllName.Visible = True
                 txtSCAll.Visible = True
@@ -750,29 +756,33 @@ Public Class UCSupCust
         btnAll.Visible = False
 
     End Sub
-    Public Sub ReportSupplier(ByVal qry As String, ByVal SName As String, ByVal dt_f As String)
+
+    'Dim dt As DataTable
+    ''Dim v_ As String = qry.Replace("/", "^")
+    'Dim dtf As String = dt_f.Replace("/", "^")
+    ''Dim S_ As String = SName.Replace("/", "^")
+    ''v_ = v_.Replace("+", "§")
+    'S_ = S_.Replace("+", "§")
+    'Dim url_ As String = "http://" & SrvIPAddress & ":8090/api/RptData/RptBySup/" & wSrvAddress & "/" & wSrvPassword & "/" & wDbName & "/" & RegKey & "/" & S_ & "/" & dtf & "/" & v_
+    'dt = Api_DtTable(url_)
+
+    'String RegKey = Data.GetProperty("RegKey").GetString();
+    'String qy = Data.GetProperty("qy").GetString();
+    'String SName = Data.GetProperty("SName").GetString();
+    'String dt = Data.GetProperty("dt").GetString();
+
+    Public Sub ReportSupplier(ByVal SName As String) 'ByVal qry As String, ByVal SName As String, ByVal dt_f As String)
         Try
             SupGetAmt(SName)
-            'Dim dt As DataTable
-            ''Dim v_ As String = qry.Replace("/", "^")
-            'Dim dtf As String = dt_f.Replace("/", "^")
-            ''Dim S_ As String = SName.Replace("/", "^")
-            ''v_ = v_.Replace("+", "§")
-            'S_ = S_.Replace("+", "§")
-            'Dim url_ As String = "http://" & SrvIPAddress & ":8090/api/RptData/RptBySup/" & wSrvAddress & "/" & wSrvPassword & "/" & wDbName & "/" & RegKey & "/" & S_ & "/" & dtf & "/" & v_
-            'dt = Api_DtTable(url_)
-
-            'String RegKey = Data.GetProperty("RegKey").GetString();
-            'String qy = Data.GetProperty("qy").GetString();
-            'String SName = Data.GetProperty("SName").GetString();
-            'String dt = Data.GetProperty("dt").GetString();
-
             Dim dt As DataTable
             Dim jsonObject As New JObject()
             jsonObject("RegKey") = RegKey
-            jsonObject("qy") = qry
             jsonObject("SName") = SName
-            jsonObject("dt") = dt_f
+            jsonObject("Store") = cboStore.Text
+            jsonObject("txtSDate") = txtSDate.Text
+            jsonObject("txtEDate") = txtEDate.Text
+            jsonObject("chkAll") = chkAll.Checked
+
             Dim jsonToSend As String = jsonObject.ToString()
             Dim api As ApiResult = PostJsonToApi_2("Updated/RptBySup", jsonToSend)
             If api.Success Then
@@ -851,28 +861,34 @@ Public Class UCSupCust
                     If .RowCount > 0 Then .Rows(.RowCount - 1).DefaultCellStyle.Font = Ft11b
                 End If
             End With
-            ReportSubSup(qry, SName, dt_f)
+            ReportSubSup(SName) 'qry, SName, dt_f)
         Catch ex As Exception
             MsgBox("Error: " & ex.Message)
         End Try
     End Sub
-    Public Sub ReportSubSup(ByVal qy As String, ByVal SName_ As String, ByVal dt_ As String)
-        Try
-            'Dim dt As DataTable
-            'Dim v_ As String = qy.Replace("/", "^")
-            'Dim dtf As String = dt_.Replace("/", "^")
-            'Dim S_ As String = SName_.Replace("/", "^")
-            'v_ = v_.Replace("+", "§")
-            'S_ = S_.Replace("+", "§")
-            'Dim url_ As String = "http://" & SrvIPAddress & ":8090/api/RptData/RptBySupSub/" & wSrvAddress & "/" & wSrvPassword & "/" & wDbName & "/" & RegKey & "/" & S_ & "/" & dtf & "/" & v_
-            'dt = Api_DtTable(url_)
 
+    'Dim dt As DataTable
+    'Dim v_ As String = qy.Replace("/", "^")
+    'Dim dtf As String = dt_.Replace("/", "^")
+    'Dim S_ As String = SName_.Replace("/", "^")
+    'v_ = v_.Replace("+", "§")
+    'S_ = S_.Replace("+", "§")
+    'Dim url_ As String = "http://" & SrvIPAddress & ":8090/api/RptData/RptBySupSub/" & wSrvAddress & "/" & wSrvPassword & "/" & wDbName & "/" & RegKey & "/" & S_ & "/" & dtf & "/" & v_
+    'dt = Api_DtTable(url_)
+
+    Public Sub ReportSubSup(ByVal SName_ As String) 'ByVal qy As String, ByVal SName_ As String, ByVal dt_ As String)
+        Try
             Dim dt As DataTable
             Dim jsonObject As New JObject()
             jsonObject("RegKey") = RegKey
-            jsonObject("qy") = qy
+            'jsonObject("qy") = qy
             jsonObject("SName") = SName_
-            jsonObject("dt") = dt_
+            'jsonObject("dt") = dt_
+            jsonObject("Store") = cboStore.Text
+            jsonObject("txtSDate") = txtSDate.Text
+            jsonObject("txtEDate") = txtEDate.Text
+            jsonObject("chkAll") = chkAll.Checked
+
             Dim jsonToSend As String = jsonObject.ToString()
             Dim api As ApiResult = PostJsonToApi_2("Updated/RptBySupSub", jsonToSend)
             If api.Success Then
@@ -1145,11 +1161,7 @@ Public Class UCSupCust
         If txtSCName.Text <> "" Then
             PnlSupCust.Visible = True
             If DoSle = "Customer" Then
-                'If SrvCloud = "f" Then
-                '    Find_List("CName like N'%" & txtSCName.Text & "%' order by CName")
-                'Else
                 Find_List("UPPER(CName) like UPPER('%" & txtSCName.Text & "%')  order by CName")
-                'End If
             Else
                 Find_List_Sup(txtSCName.Text)
             End If
@@ -1162,12 +1174,6 @@ Public Class UCSupCust
             DataGridView2.Rows.Clear()
             Dim ds As New DataSet
             ds = New DataSet()
-            'If SrvCloud = "f" Then
-            '    Dim da As SqlDataAdapter
-            '    da = New SqlDataAdapter("Select Top(100)  AID,SName,PhNo,Address From TblSProfile Where SName like N'%" &
-            '                            v1 & "%' order by SName", conn)
-            '    da.Fill(ds, "A")
-            'Else
             Dim da As SQLiteDataAdapter
             da = New SQLiteDataAdapter("Select  AID,SName,PhNo,Address From TblSProfile Where UPPER(SName) like UPPER('%" &
                                        v1 & "%')  order by SName", con_off)
@@ -1200,11 +1206,7 @@ Public Class UCSupCust
 
             Dim ds As New DataSet
             ds = New DataSet()
-            'If SrvCloud = "f" Then
-            '    Dim da As SqlDataAdapter
-            '    da = New SqlDataAdapter("Select Top(100)  AID,CName,PhNo,Address From TblCProfile Where " & v1, conn)
-            '    da.Fill(ds, "A")
-            'Else
+
             Dim da As SQLiteDataAdapter
             da = New SQLiteDataAdapter("Select  AID,CName,PhNo,Address From TblCProfile Where " & v1 & " LIMIT 100", con_off)
             da.Fill(ds, "A")
@@ -1491,8 +1493,6 @@ Public Class UCSupCust
                 MsgBox("Not Allowed!")
                 Exit Sub
             End If
-
-
             cboCSType.Items.Clear()
             cboCSType.Items.Add("အမည်")
             cboCSType.Items.Add("ဖုန်းနံပါတ်")

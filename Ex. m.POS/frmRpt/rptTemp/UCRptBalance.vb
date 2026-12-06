@@ -225,32 +225,17 @@ Public Class UCRptBalance
         If St_2 = "" Then
             St = "none"
         End If
-        Dim Dt As String = " and IDate Between '" & Dt1 & "' and '" & Dt2 & "'"
-        Dim DtR As String = " and RDate Between '" & Dt1 & "' and '" & Dt2 & "'"
+        'Dim Dt As String = " and IDate Between '" & Dt1 & "' and '" & Dt2 & "'"
+        'Dim DtR As String = " and RDate Between '" & Dt1 & "' and '" & Dt2 & "'"
 
-        'Dim dt_1 As String = Dt.Replace("/", "^")
-        'Dim dt_2 As String = DtR.Replace("/", "^")
-        'Dim Stroe_ As String = St.Replace("/", "^")
-        'Stroe_ = Stroe_.Replace("+", "§")
         Dim C_Std As String = "None"
         If Std_Currency <> "" Then C_Std = Std_Currency
-
-        'Dim url_ As String = "http://" & SrvIPAddress & ":8090/api/RptData/RptBalance_113/" & wSrvAddress & "/" & wSrvPassword & "/" & wDbName &
-        '    "/" & RegKey & "/" & dt_1 & "/" & dt_2 & "/" & Stroe_ & "/" & C_Std & "/" & St_ProfitSys
-        'Dim dt_get As DataTable = Api_DtTable(url_)
-
-        'String RegKey = Data.GetProperty("regKey").GetString();
-        '    String Dt = Data.GetProperty("Dt").GetString();
-        '    String DtR = Data.GetProperty("DtR").GetString();
-        '    String Sstore = Data.GetProperty("Sstore").GetString();
-        '    String cury = Data.GetProperty("cury").GetString();
-        '    String St_ProfitSys = Data.GetProperty("St_ProfitSys").GetString();
 
         Dim dt_get As DataTable
         Dim jsonObject As New JObject()
         jsonObject("RegKey") = RegKey
-        jsonObject("Dt") = Dt
-        jsonObject("DtR") = DtR
+        jsonObject("Dt1") = Dt1
+        jsonObject("Dt2") = Dt2
         jsonObject("Sstore") = St
         jsonObject("cury") = C_Std
         jsonObject("St_ProfitSys") = St_ProfitSys.ToString
@@ -873,9 +858,7 @@ Public Class UCRptBalance
         End If
     End Sub
 
-    Private Sub Panel1_Paint(sender As Object, e As PaintEventArgs) Handles Panel1.Paint
 
-    End Sub
 End Class
 Public Class ReportProfitResponse
     Public Property SellAmt As Decimal
