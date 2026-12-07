@@ -421,7 +421,7 @@ Public Class FrmSplesh
         'HttpPrefix = SrvIPAddress
         'HttpPrefix = "http://" & SrvIPAddress & ":8065"
         'SrvIPAddress = SrvAddress.Replace("-", ".")
-        HttpPrefix = "https://localhost:44392"
+        'HttpPrefix = "https://localhost:44392"
         'https://tharapi.zaythe.shop
         BackgroundWorker1.ReportProgress(45)
         Dim p As Integer = 45
